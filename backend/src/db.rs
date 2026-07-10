@@ -1526,3 +1526,4 @@ mod market_predictions_tests {
         assert_eq!(50i64.clamp(1, 100), 50);
     }
 }
+

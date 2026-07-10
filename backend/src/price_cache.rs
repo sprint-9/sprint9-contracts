@@ -302,3 +302,4 @@ mod tests {
         assert!(text.contains("app_price_cache_fetch_duration_seconds"));
     }
 }
+

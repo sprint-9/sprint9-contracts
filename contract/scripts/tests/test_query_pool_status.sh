@@ -106,3 +106,4 @@ else
   echo -e "${GREEN}  ✓ All tests passed.${RESET}"
   exit 0
 fi
+

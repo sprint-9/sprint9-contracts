@@ -4,7 +4,7 @@
 // ACCESS CONTROL — ROLES & PERMISSIONS
 // ═══════════════════════════════════════════════════════════════════════════
 //
-// This contract provides role-based access control (RBAC) for the PrediFi
+// This contract provides role-based access control (RBAC) for the sprint9
 // prediction market protocol. Roles are hierarchical with Admin having the
 // highest privileges.
 //
@@ -26,7 +26,7 @@
 // │ User     │   4   │ Basic role for regular protocol participants.       │
 // └──────────┴───────┴──────────────────────────────────────────────────────┘
 //
-// NOTE: The predifi-contract uses role checks to enforce permissions:
+// NOTE: The sprint9-contract uses role checks to enforce permissions:
 // - Role 0 (Admin): pause/unpause, set_fee_bps, set_treasury, set_resolution_delay,
 //   set_referral_cut_bps, add_token_to_whitelist, remove_token_from_whitelist,
 //   withdraw_treasury, upgrade_contract, migrate_state
@@ -62,10 +62,10 @@
 //
 //   Repeat for Oracle (role 3) and any other roles needed.
 //
-// Step 4 — Pass the access-control address to predifi-contract.
-//   When calling `predifi_contract::init`, supply the deployed
+// Step 4 — Pass the access-control address to sprint9-contract.
+//   When calling `sprint9_contract::init`, supply the deployed
 //   access-control contract address as the `access_control` argument.
-//   The predifi contract will cross-call `has_role` on every privileged
+//   The sprint9 contract will cross-call `has_role` on every privileged
 //   operation to enforce permissions.
 //
 // ROLES ARE ASSIGNED
@@ -92,7 +92,7 @@
 //
 // ═══════════════════════════════════════════════════════════════════════════
 
-use predifi_errors::PrediFiError;
+use sprint9_errors::sprint9Error;
 use soroban_sdk::{contract, contractevent, contractimpl, contracttype, Address, Env};
 
 /// Role-based access control enumeration.
@@ -117,7 +117,7 @@ pub enum Role {
     ///
     /// **Reserved for future use (#595).** This role is defined for planned
     /// dispute-resolution functionality but is not currently enforced by any
-    /// function in `predifi-contract`. Assigning this role has no effect on
+    /// function in `sprint9-contract`. Assigning this role has no effect on
     /// protocol behaviour until dispute handling is implemented.
     Moderator = 2,
     /// Oracle can resolve pools based on external data and price feeds.
@@ -258,11 +258,11 @@ impl AccessControl {
     /// 1. Deploy this contract and note its address.
     /// 2. Call `init(admin_address)` — the admin role is set automatically.
     /// 3. Use `assign_role` to grant `Operator` / `Oracle` roles as needed.
-    /// 4. Pass this contract's address to `predifi_contract::init` as the
+    /// 4. Pass this contract's address to `sprint9_contract::init` as the
     ///    `access_control` argument so the main contract can verify permissions.
     pub fn init(env: &Env, admin: Address) {
         if env.storage().instance().has(&DataKey::Admin) {
-            soroban_sdk::panic_with_error!(&env, PrediFiError::AlreadyInitializedOrConfigNotSet);
+            soroban_sdk::panic_with_error!(&env, sprint9Error::AlreadyInitializedOrConfigNotSet);
         }
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage()
@@ -299,12 +299,12 @@ impl AccessControl {
         admin_caller: Address,
         user: Address,
         role: Role,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         admin_caller.require_auth();
 
         let current_admin = Self::get_admin(env);
         if admin_caller != current_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         // Only increment operator count if the role is newly assigned
@@ -343,12 +343,12 @@ impl AccessControl {
         admin_caller: Address,
         user: Address,
         role: Role,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         admin_caller.require_auth();
 
         let current_admin = Self::get_admin(env);
         if admin_caller != current_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         if !env
@@ -356,7 +356,7 @@ impl AccessControl {
             .persistent()
             .has(&DataKey::Role(user.clone(), role.clone()))
         {
-            return Err(PrediFiError::InsufficientPermissions);
+            return Err(sprint9Error::InsufficientPermissions);
         }
 
         env.storage()
@@ -402,12 +402,12 @@ impl AccessControl {
         from: Address,
         to: Address,
         role: Role,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         admin_caller.require_auth();
 
         let current_admin = Self::get_admin(env);
         if admin_caller != current_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         if !env
@@ -415,7 +415,7 @@ impl AccessControl {
             .persistent()
             .has(&DataKey::Role(from.clone(), role.clone()))
         {
-            return Err(PrediFiError::InsufficientPermissions);
+            return Err(sprint9Error::InsufficientPermissions);
         }
 
         env.storage()
@@ -464,12 +464,12 @@ impl AccessControl {
         env: &Env,
         admin_caller: &Address,
         new_admin: Address,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         admin_caller.require_auth();
 
         let current_admin = Self::get_admin(env);
         if admin_caller != &current_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         Self::apply_admin_transfer(env, current_admin.clone(), &new_admin);
@@ -491,12 +491,12 @@ impl AccessControl {
         env: &Env,
         current_admin: Address,
         new_admin: Address,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         current_admin.require_auth();
 
         let stored_admin = Self::get_admin(env);
         if current_admin != stored_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         env.storage()
@@ -516,12 +516,12 @@ impl AccessControl {
     ///
     /// # Errors
     /// Returns `Unauthorized` if the caller is not the proposed admin.
-    pub fn accept_admin_role(env: &Env, new_admin: Address) -> Result<(), PrediFiError> {
+    pub fn accept_admin_role(env: &Env, new_admin: Address) -> Result<(), sprint9Error> {
         new_admin.require_auth();
 
         let proposed_admin: Option<Address> = env.storage().instance().get(&DataKey::ProposedAdmin);
         if proposed_admin != Some(new_admin.clone()) {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         let current_admin = Self::get_admin(env);
@@ -554,12 +554,12 @@ impl AccessControl {
         env: &Env,
         admin_caller: Address,
         user: Address,
-    ) -> Result<(), PrediFiError> {
+    ) -> Result<(), sprint9Error> {
         admin_caller.require_auth();
 
         let current_admin = Self::get_admin(env);
         if admin_caller != current_admin {
-            return Err(PrediFiError::Unauthorized);
+            return Err(sprint9Error::Unauthorized);
         }
 
         for role in &[
@@ -614,7 +614,7 @@ impl AccessControl {
 
     /// Returns the number of addresses currently holding the Operator role.
     ///
-    /// This is used by the predifi-contract to validate that `required_resolutions`
+    /// This is used by the sprint9-contract to validate that `required_resolutions`
     /// does not exceed the number of active operators (which would make the pool
     /// permanently unresolvable).
     #[must_use]
@@ -639,3 +639,4 @@ impl AccessControl {
 }
 
 mod test;
+

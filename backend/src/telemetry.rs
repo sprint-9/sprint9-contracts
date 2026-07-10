@@ -10,7 +10,7 @@
 //! | Variable | Default | Description |
 //! |---|---|---|
 //! | `TELEMETRY_ENABLED` | `"false"` | Set to `"true"` to activate OTel export |
-//! | `SERVICE_NAME` | `"predifi-backend"` | Reported service name |
+//! | `SERVICE_NAME` | `"sprint9-backend"` | Reported service name |
 //! | `OTEL_EXPORTER_OTLP_ENDPOINT` | `"http://localhost:4317"` | OTLP gRPC collector |
 //! | `APP_ENV` | `"development"` | Deployment environment tag |
 //!
@@ -52,7 +52,7 @@ fn build_resource(service_name: &'static str) -> Resource {
 /// same pipeline.
 ///
 /// # Arguments
-/// * `service_name`  – Reported service name (e.g. `"predifi-backend"`).
+/// * `service_name`  – Reported service name (e.g. `"sprint9-backend"`).
 /// * `otlp_endpoint` – Collector gRPC endpoint (e.g. `"http://localhost:4317"`).
 ///
 /// # Panics
@@ -61,8 +61,8 @@ fn build_resource(service_name: &'static str) -> Resource {
 ///
 /// # Example
 /// ```no_run
-/// use predifi_backend::telemetry::init_telemetry;
-/// let tracer = init_telemetry("predifi-backend", "http://localhost:4317");
+/// use sprint9_backend::telemetry::init_telemetry;
+/// let tracer = init_telemetry("sprint9-backend", "http://localhost:4317");
 /// ```
 pub fn init_telemetry(service_name: &'static str, otlp_endpoint: &'static str) -> Tracer {
     let resource = build_resource(service_name);
@@ -153,7 +153,7 @@ pub fn init_telemetry_from_env() -> Option<Tracer> {
     }
 
     let service_name =
-        std::env::var("SERVICE_NAME").unwrap_or_else(|_| "predifi-backend".to_string());
+        std::env::var("SERVICE_NAME").unwrap_or_else(|_| "sprint9-backend".to_string());
 
     let otlp_endpoint = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT")
         .unwrap_or_else(|_| "http://localhost:4317".to_string());
@@ -211,3 +211,4 @@ mod tests {
         shutdown_tracer_provider();
     }
 }
+

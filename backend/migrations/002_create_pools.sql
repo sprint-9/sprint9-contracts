@@ -1,6 +1,6 @@
 -- Migration: create pools table
 --
--- Indexes prediction pool data from the Stellar/Soroban PrediFi contract.
+-- Indexes prediction pool data from the Stellar/Soroban sprint9 contract.
 -- Each row represents one on-chain prediction pool.
 
 CREATE TABLE IF NOT EXISTS pools (
@@ -19,3 +19,4 @@ CREATE TABLE IF NOT EXISTS pools (
 
 CREATE INDEX IF NOT EXISTS idx_pools_state    ON pools (state);
 CREATE INDEX IF NOT EXISTS idx_pools_category ON pools (category);
+

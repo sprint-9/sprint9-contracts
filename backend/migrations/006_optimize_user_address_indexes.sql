@@ -8,3 +8,4 @@ CREATE INDEX IF NOT EXISTS idx_predictions_user_created
 
 CREATE INDEX IF NOT EXISTS idx_referrals_user_address
     ON referrals (user_address);
+

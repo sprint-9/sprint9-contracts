@@ -535,7 +535,7 @@ async fn root_health_returns_200_with_dependency_status() {
         "body should contain status field, got: {body}"
     );
     assert!(
-        body.contains("\"service\":\"predifi-backend\""),
+        body.contains("\"service\":\"sprint9-backend\""),
         "body should contain service field, got: {body}"
     );
     assert!(
@@ -1469,3 +1469,4 @@ async fn graceful_shutdown_drains_many_concurrent_requests() {
         .await
         .expect("server must exit");
 }
+

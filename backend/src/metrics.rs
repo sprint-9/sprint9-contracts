@@ -77,7 +77,7 @@ impl Metrics {
 
         let app_info = Gauge::with_opts(
             Opts::new("app_build_info", "Static metadata about the backend build.")
-                .const_label("service", "predifi-backend")
+                .const_label("service", "sprint9-backend")
                 .const_label("version", env!("CARGO_PKG_VERSION")),
         )?;
         app_info.set(1.0);
@@ -313,3 +313,4 @@ mod tests {
         );
     }
 }
+

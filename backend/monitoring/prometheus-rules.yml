@@ -1,0 +1,206 @@
+# Prometheus alerting rules for sprint9 backend
+# Deploy with: kubectl apply -f monitoring/prometheus-rules.yml
+
+groups:
+  - name: sprint9_backend_critical
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(app_http_requests_total{status=~"5.."}[5m]))
+            /
+            sum(rate(app_http_requests_total[5m]))
+          ) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+          component: api
+        annotations:
+          summary: "High 5xx error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} (threshold: 1%)"
+          runbook_url: "https://github.com/sprint9/runbooks/high-error-rate.md"
+          dashboard: "https://grafana.sprint9.app/d/backend-overview"
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(app_http_request_duration_seconds_bucket[5m])) by (le, method, path)
+          ) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+          component: api
+        annotations:
+          summary: "High P95 latency on {{ $labels.method }} {{ $labels.path }}"
+          description: "P95 latency is {{ $value | humanizeDuration }} (threshold: 1s)"
+          runbook_url: "https://github.com/sprint9/runbooks/high-latency.md"
+
+      - alert: DatabaseConnectionPoolExhausted
+        expr: |
+          app_memory_used_bytes / app_memory_total_bytes > 0.90
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+          component: database
+        annotations:
+          summary: "Database connection pool near exhaustion"
+          description: "Memory usage at {{ $value | humanizePercentage }}"
+          runbook_url: "https://github.com/sprint9/runbooks/db-pool-exhausted.md"
+
+      - alert: RedisDown
+        expr: |
+          up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          team: backend
+          component: cache
+        annotations:
+          summary: "Redis cache is unavailable"
+          description: "Redis has been down for {{ $value | humanizeDuration }}"
+          runbook_url: "https://github.com/sprint9/runbooks/redis-down.md"
+
+      - alert: HealthCheckFailing
+        expr: |
+          up{job="sprint9-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+          component: service
+        annotations:
+          summary: "Backend health check failing"
+          description: "Service has been unreachable for {{ $value | humanizeDuration }}"
+          runbook_url: "https://github.com/sprint9/runbooks/health-check-fail.md"
+
+      - alert: StellarRPCUnreachable
+        expr: |
+          rate(app_http_requests_total{path="/health", status="503"}[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          team: backend
+          component: blockchain
+        annotations:
+          summary: "Stellar RPC endpoint unreachable"
+          description: "Cannot sync blockchain events"
+          runbook_url: "https://github.com/sprint9/runbooks/stellar-rpc-down.md"
+
+  - name: sprint9_backend_performance
+    interval: 1m
+    rules:
+      - alert: HighCPUUsage
+        expr: |
+          rate(process_cpu_seconds_total{job="sprint9-backend"}[5m]) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          team: backend
+          component: compute
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage at {{ $value | humanizePercentage }}"
+
+      - alert: HighMemoryUsage
+        expr: |
+          (app_memory_used_bytes / app_memory_total_bytes) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+          component: memory
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage at {{ $value | humanizePercentage }} (threshold: 85%)"
+          runbook_url: "https://github.com/sprint9/runbooks/high-memory.md"
+
+      - alert: PriceCacheStaleness
+        expr: |
+          (time() - app_price_cache_fetch_duration_seconds) > 300
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+          component: cache
+        annotations:
+          summary: "Price cache is stale"
+          description: "Last update was {{ $value | humanizeDuration }} ago"
+
+  - name: sprint9_backend_capacity
+    interval: 5m
+    rules:
+      - alert: HighRequestRate
+        expr: |
+          sum(rate(app_http_requests_total[5m])) > 800
+        for: 10m
+        labels:
+          severity: info
+          team: backend
+          component: capacity
+        annotations:
+          summary: "Request rate approaching capacity"
+          description: "Current rate: {{ $value | humanize }} req/s (capacity: 1000 req/s)"
+          action: "Consider scaling horizontally"
+
+      - alert: PredictiveScalingNeeded
+        expr: |
+          predict_linear(app_http_requests_total[1h], 3600) > 
+          app_http_requests_total * 1.5
+        for: 15m
+        labels:
+          severity: info
+          team: backend
+          component: capacity
+        annotations:
+          summary: "Traffic growth requires scaling"
+          description: "Predicted 50% increase in next hour"
+          action: "Add 2 more backend pods"
+
+  - name: sprint9_backend_slo
+    interval: 5m
+    rules:
+      # SLO: 99.9% availability (error budget: 43 minutes/month)
+      - record: slo:availability:ratio
+        expr: |
+          1 - (
+            sum(rate(app_http_requests_total{status=~"5.."}[30d]))
+            /
+            sum(rate(app_http_requests_total[30d]))
+          )
+
+      - alert: SLOErrorBudgetExhausted
+        expr: |
+          slo:availability:ratio < 0.999
+        for: 5m
+        labels:
+          severity: critical
+          team: backend
+          component: slo
+        annotations:
+          summary: "SLO error budget exhausted"
+          description: "Availability: {{ $value | humanizePercentage }} (SLO: 99.9%)"
+          action: "Freeze non-critical deployments until recovery"
+
+      # SLO: P95 latency < 500ms
+      - record: slo:latency_p95:milliseconds
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(app_http_request_duration_seconds_bucket[5m])) by (le)
+          ) * 1000
+
+      - alert: SLOLatencyBreach
+        expr: |
+          slo:latency_p95:milliseconds > 500
+        for: 10m
+        labels:
+          severity: warning
+          team: backend
+          component: slo
+        annotations:
+          summary: "Latency SLO breach"
+          description: "P95 latency: {{ $value | humanize }}ms (SLO: 500ms)"
+

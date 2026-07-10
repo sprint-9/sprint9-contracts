@@ -22,5 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - High-value prediction monitoring and alert events.
 - Market categories (Sports, Finance, Crypto, Politics, Entertain, Tech, Other).
 
-[Unreleased]: https://github.com/Dami24-hub/predifi/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Dami24-hub/predifi/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Dami24-hub/sprint9/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Dami24-hub/sprint9/releases/tag/v0.1.0
+

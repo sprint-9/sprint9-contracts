@@ -78,6 +78,31 @@ impl RedisCache {
         }
     }
 
+    /// Execute a Redis Lua script (for rate limiting)
+    pub async fn eval_script(
+        &self,
+        script: &str,
+        keys: &[String],
+        args: &[String],
+    ) -> Result<i32, String> {
+        let manager = match self.manager.as_ref() {
+            Some(m) => m,
+            None => return Err("Redis not available".to_string()),
+        };
+
+        let mut conn = manager.clone();
+        
+        let result: Result<i32, redis::RedisError> = redis::cmd("EVAL")
+            .arg(script)
+            .arg(keys.len())
+            .arg(keys)
+            .arg(args)
+            .query_async(&mut conn)
+            .await;
+
+        result.map_err(|e| e.to_string())
+    }
+
     /// Create a disabled cache instance (for testing or when Redis is not configured)
     pub fn disabled() -> Self {
         Self {
@@ -559,3 +584,4 @@ mod tests {
         assert_eq!(STATS_CACHE_TTL, 30);
     }
 }
+

@@ -1,11 +1,11 @@
-//! `predifi-backend` — Axum HTTP server entry point.
+//! `sprint9-backend` — Axum HTTP server entry point.
 //!
-//! All routers, handlers, and shared modules live in the `predifi_backend`
+//! All routers, handlers, and shared modules live in the `sprint9_backend`
 //! library crate so they can be reused by other binaries (notably
-//! `predifi-seed`).  This file only wires environment loading to
-//! [`predifi_backend::run_server`].
+//! `sprint9-seed`).  This file only wires environment loading to
+//! [`sprint9_backend::run_server`].
 
-use predifi_backend::{config::Config, run_server};
+use sprint9_backend::{config::Config, run_server};
 
 #[tokio::main]
 async fn main() {
@@ -18,3 +18,5 @@ async fn main() {
 
     run_server(config).await;
 }
+
+

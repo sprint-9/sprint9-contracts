@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test_all.sh
 # ---------------------------------------------------------------------------
-# Runs the full test suite for every crate in the PrediFi workspace
+# Runs the full test suite for every crate in the sprint9 workspace
 # sequentially, then prints a consolidated pass/fail summary.
 #
 # Usage (run from the `contract/` workspace root):
@@ -19,16 +19,16 @@ WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # Crates to test in order (relative to WORKSPACE_ROOT)
 CRATES=(
-  "contracts/predifi-errors"
+  "contracts/sprint9-errors"
   "contracts/access-control"
-  "contracts/predifi-contract"
+  "contracts/sprint9-contract"
 )
 
 PASS=()
 FAIL=()
 
 echo "══════════════════════════════════════════════"
-echo "  PrediFi – Test All Crates"
+echo "  sprint9 – Test All Crates"
 echo "  Workspace: ${WORKSPACE_ROOT}"
 echo "══════════════════════════════════════════════"
 echo ""
@@ -77,3 +77,4 @@ echo ""
 echo "✅  All crates passed."
 echo "══════════════════════════════════════════════"
 exit 0
+

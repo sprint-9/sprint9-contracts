@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# PrediFi Example Interaction Script
+# sprint9 Example Interaction Script
 # ==============================================================================
 # Demonstrates how to call init, create_pool, and place_prediction using the
 # Soroban CLI. Adapt the contract IDs and addresses to your deployment.
@@ -22,7 +22,7 @@ NETWORK="testnet"
 SOURCE="default"                                      # Stellar CLI identity name
 
 # Contract IDs (replace after deployment)
-PREDIFI_CONTRACT="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+sprint9_CONTRACT="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 ACCESS_CONTROL_CONTRACT="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 TOKEN_CONTRACT="CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2QLGM5A"  # Testnet XLM SAC
 
@@ -32,7 +32,7 @@ OPERATOR="GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
 CREATOR="GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
 
 echo "=============================================="
-echo "  PrediFi Example Interaction"
+echo "  sprint9 Example Interaction"
 echo "=============================================="
 
 # ── Step 1: Initialize the contract ───────────────────────────────────────────
@@ -48,7 +48,7 @@ echo "------------------------------"
 stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   init \
   --access_control "$ACCESS_CONTROL_CONTRACT" \
@@ -70,7 +70,7 @@ echo "--------------------------------------"
 stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   add_token_to_whitelist \
   --admin "$OPERATOR" \
@@ -93,7 +93,7 @@ END_TIME=$(($(date +%s) + 86400))  # 24 hours from now
 POOL_ID=$(stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   create_pool \
   --creator "$CREATOR" \
@@ -120,7 +120,7 @@ echo "---------------------------"
 stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   place_prediction \
   --user "$CREATOR" \
@@ -139,7 +139,7 @@ echo "--------------------------------"
 STAKE_0=$(stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   get_outcome_stake \
   --pool_id "$POOL_ID" \
@@ -148,7 +148,7 @@ STAKE_0=$(stellar contract invoke \
 STAKE_1=$(stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   get_outcome_stake \
   --pool_id "$POOL_ID" \
@@ -166,7 +166,7 @@ echo "----------------------------"
 stellar contract invoke \
   --network "$NETWORK" \
   --source "$SOURCE" \
-  --id "$PREDIFI_CONTRACT" \
+  --id "$sprint9_CONTRACT" \
   -- \
   get_pool \
   --pool_id "$POOL_ID"
@@ -180,3 +180,4 @@ echo "Next steps:"
 echo "  - Wait for pool end_time to pass"
 echo "  - Resolve pool: invoke resolve_pool --operator <addr> --pool_id $POOL_ID --outcome 0"
 echo "  - Claim winnings: invoke claim_winnings --user <addr> --pool_id $POOL_ID"
+

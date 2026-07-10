@@ -37,3 +37,4 @@ CREATE INDEX IF NOT EXISTS idx_predictions_pool_user
 -- Index 4: amount descending for betting-volume leaderboard scans
 CREATE INDEX IF NOT EXISTS idx_predictions_amount_desc
     ON predictions (amount DESC);
+

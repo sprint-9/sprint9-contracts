@@ -1,6 +1,6 @@
-# PrediFi Deployment Scripts
+# sprint9 Deployment Scripts
 
-This directory contains scripts to automate the deployment and initialization of PrediFi smart contracts on Stellar.
+This directory contains scripts to automate the deployment and initialization of sprint9 smart contracts on Stellar.
 
 ## Files
 
@@ -36,7 +36,7 @@ To deploy to Testnet using an account named `default`:
 ### 🔎 Query Pool Status
 
 ```bash
-./query_pool_status.sh testnet <PREDIFI_CONTRACT_ID> <POOL_ID> [source]
+./query_pool_status.sh testnet <sprint9_CONTRACT_ID> <POOL_ID> [source]
 ```
 
 Example:
@@ -68,7 +68,7 @@ The script generates a JSON file for each network (e.g., `deployed_contracts_tes
       "id": "CD...",
       "admin": "GC..."
     },
-    "predifi_contract": {
+    "sprint9_contract": {
       "id": "CB...",
       "treasury": "GC...",
       "fee_bps": 100
@@ -96,3 +96,4 @@ stellar contract invoke \
 ```
 
 Note: The `Role` argument is an Enum. In the latest CLI, you can use the variant name `Operator`.
+

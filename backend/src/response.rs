@@ -261,3 +261,4 @@ mod tests {
         assert_eq!(resp.error.as_ref().unwrap().request_id, custom_id);
     }
 }
+

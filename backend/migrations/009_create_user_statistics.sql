@@ -191,3 +191,4 @@ CREATE TRIGGER trg_predictions_maintain_user_stats
     AFTER INSERT ON predictions
     FOR EACH ROW
     EXECUTE FUNCTION maintain_user_stats();
+

@@ -234,9 +234,10 @@ mod tests {
 
     #[test]
     fn ws_token_from_query_param_verifies_against_secret() {
-        let secret = "predifi-dev-secret-do-not-use-in-production-32";
+        let secret = "sprint9-dev-secret-do-not-use-in-production-32";
         let token = sign_jwt_for_test("GABC123", secret);
         let claims = verify_jwt_token(&token, secret).expect("valid token");
         assert_eq!(claims.sub, "GABC123");
     }
 }
+

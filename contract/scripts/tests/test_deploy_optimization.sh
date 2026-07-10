@@ -18,19 +18,19 @@ export PATH="/tmp:$PATH"  # Use mock in PATH
 
 # Create mock environment
 mkdir -p mock_target/wasm32-unknown-unknown/release
-touch mock_target/wasm32-unknown-unknown/release/{access_control,predifi_contract}.wasm
+touch mock_target/wasm32-unknown-unknown/release/{access_control,sprint9_contract}.wasm
 
 # Variables to match deploy.sh
 WASM_DIR="$(pwd)/mock_target/wasm32-unknown-unknown/release"
 AC_WASM="$WASM_DIR/access_control.wasm"
-PD_WASM="$WASM_DIR/predifi_contract.wasm"
+PD_WASM="$WASM_DIR/sprint9_contract.wasm"
 
 # Source the relevant snippet (simulate the step)
 source <(cat << 'SCRIPT'
 # 2. Run explicit wasm-opt -O3 for smaller deployment footprints (Soroban/Rust best practice)
 echo "--- ⚡ Step 2: wasm-opt -O3 Optimization ---"
 wasm-opt -O3 -o "${AC_WASM}.opt.wasm" "$AC_WASM" || { echo "❌ wasm-opt failed for access_control"; exit 1; }
-wasm-opt -O3 -o "${PD_WASM}.opt.wasm" "$PD_WASM" || { echo "❌ wasm-opt failed for predifi_contract"; exit 1; }
+wasm-opt -O3 -o "${PD_WASM}.opt.wasm" "$PD_WASM" || { echo "❌ wasm-opt failed for sprint9_contract"; exit 1; }
 
 AC_WASM_OPT="${AC_WASM}.opt.wasm"
 PD_WASM_OPT="${PD_WASM}.opt.wasm"
@@ -50,8 +50,8 @@ if [[ $CALLS != *"mock_wasm_opt called: -O3 -o "*access_control.wasm.opt.wasm* "
   exit 1
 fi
 
-if [[ $CALLS != *"mock_wasm_opt called: -O3 -o "*predifi_contract.wasm.opt.wasm* "*predifi_contract.wasm* ]]; then
-  echo "❌ FAIL: predifi_contract wasm-opt call incorrect: $CALLS"
+if [[ $CALLS != *"mock_wasm_opt called: -O3 -o "*sprint9_contract.wasm.opt.wasm* "*sprint9_contract.wasm* ]]; then
+  echo "❌ FAIL: sprint9_contract wasm-opt call incorrect: $CALLS"
   exit 1
 fi
 
@@ -61,10 +61,11 @@ if [[ ! -f "${AC_WASM}.opt.wasm" ]]; then
 fi
 
 if [[ ! -f "${PD_WASM}.opt.wasm" ]]; then
-  echo "❌ FAIL: predifi_contract.opt.wasm not created"
+  echo "❌ FAIL: sprint9_contract.opt.wasm not created"
   exit 1
 fi
 
 echo "✅ PASS: wasm-opt -O3 integration test passed!"
 rm -f /tmp/wasm_opt_calls.log mock_wasm_opt *.wasm *.opt.wasm mock_target
+
 

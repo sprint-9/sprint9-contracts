@@ -7,3 +7,4 @@ CREATE INDEX IF NOT EXISTS idx_referrals_referrer_pool
 
 CREATE INDEX IF NOT EXISTS idx_referrals_pool_id
     ON referrals (pool_id);
+

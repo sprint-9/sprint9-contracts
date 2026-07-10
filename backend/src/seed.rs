@@ -14,13 +14,13 @@
 //!
 //! # Usage
 //!
-//! Run via the `predifi-seed` binary:
+//! Run via the `sprint9-seed` binary:
 //!
 //! ```text
-//! cargo run --bin predifi-seed                  # insert seed data
-//! cargo run --bin predifi-seed -- --fresh       # truncate first, then seed
-//! cargo run --bin predifi-seed -- --num-pools 20
-//! cargo run --bin predifi-seed -- --help
+//! cargo run --bin sprint9-seed                  # insert seed data
+//! cargo run --bin sprint9-seed -- --fresh       # truncate first, then seed
+//! cargo run --bin sprint9-seed -- --num-pools 20
+//! cargo run --bin sprint9-seed -- --help
 //! ```
 
 use chrono::{DateTime, Duration, Utc};
@@ -521,3 +521,4 @@ mod tests {
         assert!(!cfg.fresh);
     }
 }
+

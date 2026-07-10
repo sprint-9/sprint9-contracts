@@ -1,15 +1,15 @@
 [workspace]
 resolver = "2"
 members = [
-  "contracts/predifi-errors",
+  "contracts/sprint9-errors",
   "contracts/access-control",
-  "contracts/predifi-contract",
+  "contracts/sprint9-contract",
 ]
 
 # ── Shared workspace dependencies ──────────────────────────────────────────────
 [workspace.dependencies]
 soroban-sdk     = "23"
-predifi-errors  = { path = "contracts/predifi-errors" }
+sprint9-errors  = { path = "contracts/sprint9-errors" }
 access-control  = { path = "contracts/access-control" }
 # Pyth Network dependencies for price feeds
 pyth-sdk = "0.3.0"
@@ -30,3 +30,4 @@ lto             = true
 [profile.release-with-logs]
 inherits         = "release"
 debug-assertions = true
+

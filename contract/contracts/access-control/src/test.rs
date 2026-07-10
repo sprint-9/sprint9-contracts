@@ -148,7 +148,7 @@ fn test_only_proposed_admin_can_accept_admin_role() {
     client.propose_new_admin(&admin1, &admin2);
 
     let result = client.try_accept_admin_role(&random_user);
-    assert_eq!(result, Err(Ok(PrediFiError::Unauthorized)));
+    assert_eq!(result, Err(Ok(sprint9Error::Unauthorized)));
 
     assert_eq!(client.get_admin(), admin1);
     assert_eq!(client.get_proposed_admin(), Some(admin2));
@@ -170,7 +170,7 @@ fn test_unauthorized_assignment() {
 
     // non_admin tries to assign a role
     let result = client.try_assign_role(&non_admin, &user, &Role::Operator);
-    assert_eq!(result, Err(Ok(PrediFiError::Unauthorized)));
+    assert_eq!(result, Err(Ok(sprint9Error::Unauthorized)));
 }
 #[test]
 fn test_is_admin() {
@@ -238,7 +238,7 @@ fn test_revoke_all_roles_unauthorized() {
 
     // Non-admin tries to revoke all roles
     let result = client.try_revoke_all_roles(&non_admin, &user);
-    assert_eq!(result, Err(Ok(PrediFiError::Unauthorized)));
+    assert_eq!(result, Err(Ok(sprint9Error::Unauthorized)));
 }
 
 #[test]
@@ -310,7 +310,7 @@ fn test_admin_role_value_and_assignment() {
 }
 
 /// Operator role (value 1) can be granted by admin and checked with has_role.
-/// This role maps to resolve_pool / cancel_pool / set_stake_limits in predifi-contract.
+/// This role maps to resolve_pool / cancel_pool / set_stake_limits in sprint9-contract.
 #[test]
 fn test_operator_role_value_and_assignment() {
     let env = Env::default();
@@ -359,7 +359,7 @@ fn test_moderator_role_value_and_assignment() {
 }
 
 /// Oracle role (value 3) can be assigned and is independent of Operator.
-/// This role maps to oracle_resolve (OracleCallback) in predifi-contract.
+/// This role maps to oracle_resolve (OracleCallback) in sprint9-contract.
 #[test]
 fn test_oracle_role_value_and_assignment() {
     let env = Env::default();
@@ -452,7 +452,7 @@ fn test_multiple_roles_on_same_address() {
 }
 
 /// `has_any_role` returns true when the user holds at least one of the queried roles.
-/// Covers the Operator+Oracle combination used by predifi-contract resolution checks.
+/// Covers the Operator+Oracle combination used by sprint9-contract resolution checks.
 #[test]
 fn test_has_any_role_operator_oracle() {
     let env = Env::default();
@@ -537,7 +537,7 @@ fn test_revoke_unassigned_role_returns_error() {
     client.init(&admin);
 
     let result = client.try_revoke_role(&admin, &user, &Role::Operator);
-    assert_eq!(result, Err(Ok(PrediFiError::InsufficientPermissions)));
+    assert_eq!(result, Err(Ok(sprint9Error::InsufficientPermissions)));
 }
 
 /// Transferring a role that the `from` address does not hold returns
@@ -556,7 +556,7 @@ fn test_transfer_role_from_address_without_role_returns_error() {
     client.init(&admin);
 
     let result = client.try_transfer_role(&admin, &from, &to, &Role::Oracle);
-    assert_eq!(result, Err(Ok(PrediFiError::InsufficientPermissions)));
+    assert_eq!(result, Err(Ok(sprint9Error::InsufficientPermissions)));
 }
 
 // ─── get_operator_count tests ─────────────────────────────────────────────────
@@ -905,7 +905,7 @@ fn test_non_admin_cannot_revoke_admin_role() {
     let result = client.try_revoke_role(&attacker, &admin, &Role::Admin);
     assert_eq!(
         result,
-        Err(Ok(PrediFiError::Unauthorized)),
+        Err(Ok(sprint9Error::Unauthorized)),
         "Non-admin must not be able to revoke the Admin role"
     );
 
@@ -938,7 +938,7 @@ fn test_revoke_admin_role_from_address_without_it_returns_error() {
     let result = client.try_revoke_role(&admin, &user, &Role::Admin);
     assert_eq!(
         result,
-        Err(Ok(PrediFiError::InsufficientPermissions)),
+        Err(Ok(sprint9Error::InsufficientPermissions)),
         "Revoking Admin role from an address that never held it should return InsufficientPermissions"
     );
 }
@@ -969,7 +969,8 @@ fn test_removed_admin_cannot_assign_roles() {
     let result = client.try_assign_role(&ex_admin, &victim, &Role::Operator);
     assert_eq!(
         result,
-        Err(Ok(PrediFiError::Unauthorized)),
+        Err(Ok(sprint9Error::Unauthorized)),
         "An address whose Admin role was revoked must not be able to assign roles"
     );
 }
+

@@ -2,7 +2,7 @@ use std::{collections::HashMap, env, fmt, num::ParseIntError};
 
 const DEFAULT_HOST: &str = "0.0.0.0";
 const DEFAULT_PORT: u16 = 3000;
-const DEFAULT_DATABASE_URL: &str = "postgres://postgres:postgres@localhost:5432/predifi";
+const DEFAULT_DATABASE_URL: &str = "postgres://postgres:postgres@localhost:5432/sprint9";
 const DEFAULT_DB_MAX_CONNECTIONS: u32 = 10;
 const DEFAULT_DB_MIN_CONNECTIONS: u32 = 1;
 const DEFAULT_DB_ACQUIRE_TIMEOUT_SECS: u64 = 30;
@@ -19,14 +19,14 @@ const DEFAULT_STELLAR_RPC_URL: &str = "https://soroban-testnet.stellar.org";
 const DEFAULT_TREASURY_FEE_BPS: u32 = 300;
 const DEFAULT_REFERRAL_FEE_BPS: u32 = 5000;
 const DEFAULT_REDIS_URL: &str = "redis://localhost:6379";
-const DEFAULT_SECRET_KEY: &str = "predifi-dev-secret-do-not-use-in-production-32";
+const DEFAULT_SECRET_KEY: &str = "sprint9-dev-secret-do-not-use-in-production-32";
 const DEFAULT_INDEXER_MAX_BATCH_SIZE: usize = crate::constants::DEFAULT_INDEXER_MAX_BATCH_SIZE;
 
 /// Origins allowed by default when `CORS_ALLOWED_ORIGINS` is not set.
 pub const DEFAULT_CORS_ORIGINS: &[&str] = &[
     "http://localhost:3000",
     "http://localhost:5173",
-    "https://predifi.app",
+    "https://sprint9.app",
 ];
 
 /// Runtime configuration loaded from environment variables.
@@ -42,7 +42,7 @@ pub struct Config {
     pub host: String,
     /// TCP port the HTTP server listens on (default `3000`).
     pub port: u16,
-    /// PostgreSQL connection string (default points to a local `predifi` DB).
+    /// PostgreSQL connection string (default points to a local `sprint9` DB).
     pub database_url: String,
     /// Maximum number of connections in the SQLx pool (default `10`).
     pub db_max_connections: u32,
@@ -90,7 +90,7 @@ pub struct Config {
     pub redis_url: String,
     /// Validated list of origins permitted by the CORS policy.
     ///
-    /// Loaded from the `PREDIFI_CORS_ALLOWED_ORIGINS` environment variable as a
+    /// Loaded from the `SPRINT9_CORS_ALLOWED_ORIGINS` environment variable as a
     /// comma-separated list of origins (e.g. `https://app.example.com,https://admin.example.com`).
     /// Each entry must be a valid `http://` or `https://` origin — scheme + host (+ optional port)
     /// with no path, query string, or fragment.  Invalid entries are rejected at startup.
@@ -111,87 +111,87 @@ impl Config {
     }
 
     fn from_map(vars: &HashMap<String, String>) -> Result<Self, ConfigError> {
-        let host = get_string(vars, "PREDIFI_APP_HOST", DEFAULT_HOST);
-        let port = get_u16(vars, "PREDIFI_APP_PORT", DEFAULT_PORT)?;
-        let database_url = get_string(vars, "PREDIFI_DATABASE_URL", DEFAULT_DATABASE_URL);
+        let host = get_string(vars, "SPRINT9_APP_HOST", DEFAULT_HOST);
+        let port = get_u16(vars, "SPRINT9_APP_PORT", DEFAULT_PORT)?;
+        let database_url = get_string(vars, "SPRINT9_DATABASE_URL", DEFAULT_DATABASE_URL);
         let db_max_connections = get_u32(
             vars,
-            "PREDIFI_DB_MAX_CONNECTIONS",
+            "SPRINT9_DB_MAX_CONNECTIONS",
             DEFAULT_DB_MAX_CONNECTIONS,
         )?;
         let db_min_connections = get_u32(
             vars,
-            "PREDIFI_DB_MIN_CONNECTIONS",
+            "SPRINT9_DB_MIN_CONNECTIONS",
             DEFAULT_DB_MIN_CONNECTIONS,
         )?;
         let db_acquire_timeout_secs = get_u64(
             vars,
-            "PREDIFI_DB_ACQUIRE_TIMEOUT_SECS",
+            "SPRINT9_DB_ACQUIRE_TIMEOUT_SECS",
             DEFAULT_DB_ACQUIRE_TIMEOUT_SECS,
         )?;
         let db_connect_max_attempts = get_u32(
             vars,
-            "PREDIFI_DB_CONNECT_MAX_ATTEMPTS",
+            "SPRINT9_DB_CONNECT_MAX_ATTEMPTS",
             DEFAULT_DB_CONNECT_MAX_ATTEMPTS,
         )?;
         let db_connect_base_delay_ms = get_u64(
             vars,
-            "PREDIFI_DB_CONNECT_BASE_DELAY_MS",
+            "SPRINT9_DB_CONNECT_BASE_DELAY_MS",
             DEFAULT_DB_CONNECT_BASE_DELAY_MS,
         )?;
         let db_connect_max_delay_ms = get_u64(
             vars,
-            "PREDIFI_DB_CONNECT_MAX_DELAY_MS",
+            "SPRINT9_DB_CONNECT_MAX_DELAY_MS",
             DEFAULT_DB_CONNECT_MAX_DELAY_MS,
         )?;
         let db_connect_timeout_secs = get_u64(
             vars,
-            "PREDIFI_DB_CONNECT_TIMEOUT_SECS",
+            "SPRINT9_DB_CONNECT_TIMEOUT_SECS",
             DEFAULT_DB_CONNECT_TIMEOUT_SECS,
         )?;
         let rpc_health_timeout_secs = get_u64(
             vars,
-            "PREDIFI_RPC_HEALTH_TIMEOUT_SECS",
+            "SPRINT9_RPC_HEALTH_TIMEOUT_SECS",
             DEFAULT_RPC_HEALTH_TIMEOUT_SECS,
         )?;
         let rpc_health_retry_count = get_u8(
             vars,
-            "PREDIFI_RPC_HEALTH_RETRY_COUNT",
+            "SPRINT9_RPC_HEALTH_RETRY_COUNT",
             DEFAULT_RPC_HEALTH_RETRY_COUNT,
         )?;
         let rpc_timeout_secs = get_u64(vars, "RPC_TIMEOUT_SECS", DEFAULT_RPC_TIMEOUT_SECS)?;
         let shutdown_timeout_secs = get_u64(
             vars,
-            "PREDIFI_SHUTDOWN_TIMEOUT_SECS",
+            "SPRINT9_SHUTDOWN_TIMEOUT_SECS",
             DEFAULT_SHUTDOWN_TIMEOUT_SECS,
         )?;
         if shutdown_timeout_secs == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_SHUTDOWN_TIMEOUT_SECS",
+                key: "SPRINT9_SHUTDOWN_TIMEOUT_SECS",
                 reason: String::from("must be greater than zero so in-flight requests can drain"),
             });
         }
         let log_level = get_string(vars, "RUST_LOG", DEFAULT_LOG_LEVEL);
-        let treasury_fee_bps = get_u32(vars, "PREDIFI_TREASURY_FEE_BPS", DEFAULT_TREASURY_FEE_BPS)?;
-        let referral_fee_bps = get_u32(vars, "PREDIFI_REFERRAL_FEE_BPS", DEFAULT_REFERRAL_FEE_BPS)?;
-        let stellar_rpc_url = get_string(vars, "PREDIFI_STELLAR_RPC_URL", DEFAULT_STELLAR_RPC_URL);
-        let sentry_dsn = vars.get("PREDIFI_SENTRY_DSN").cloned();
-        let redis_url = get_string(vars, "PREDIFI_REDIS_URL", DEFAULT_REDIS_URL);
+        let treasury_fee_bps = get_u32(vars, "SPRINT9_TREASURY_FEE_BPS", DEFAULT_TREASURY_FEE_BPS)?;
+        let referral_fee_bps = get_u32(vars, "SPRINT9_REFERRAL_FEE_BPS", DEFAULT_REFERRAL_FEE_BPS)?;
+        let stellar_rpc_url = get_string(vars, "SPRINT9_STELLAR_RPC_URL", DEFAULT_STELLAR_RPC_URL);
+        let sentry_dsn = vars.get("SPRINT9_SENTRY_DSN").cloned();
+        let redis_url = get_string(vars, "SPRINT9_REDIS_URL", DEFAULT_REDIS_URL);
 
         // Parse and strictly validate CORS origins.
         let cors_allowed_origins = parse_cors_origins(vars)?;
-        let secret_key = get_string(vars, "PREDIFI_SECRET_KEY", DEFAULT_SECRET_KEY);
+        let secret_key = get_string(vars, "SPRINT9_SECRET_KEY", DEFAULT_SECRET_KEY);
         let indexer_max_batch_size = get_usize(
             vars,
-            "PREDIFI_INDEXER_MAX_BATCH_SIZE",
+            "SPRINT9_INDEXER_MAX_BATCH_SIZE",
             DEFAULT_INDEXER_MAX_BATCH_SIZE,
         )?;
 
         if db_min_connections > db_max_connections {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_DB_MIN_CONNECTIONS",
+                key: "SPRINT9_DB_MIN_CONNECTIONS",
                 reason: format!(
-                    "must be <= PREDIFI_DB_MAX_CONNECTIONS ({}), got {}",
+                    "must be <= SPRINT9_DB_MAX_CONNECTIONS ({}), got {}",
                     db_max_connections, db_min_connections
                 ),
             });
@@ -235,53 +235,53 @@ impl Config {
     pub fn validate(&self) -> Result<(), ConfigError> {
         validate_url_scheme(
             &self.database_url,
-            "PREDIFI_DATABASE_URL",
+            "SPRINT9_DATABASE_URL",
             &["postgres://", "postgresql://"],
         )?;
         validate_url_scheme(
             &self.redis_url,
-            "PREDIFI_REDIS_URL",
+            "SPRINT9_REDIS_URL",
             &["redis://", "rediss://"],
         )?;
         validate_url_scheme(
             &self.stellar_rpc_url,
-            "PREDIFI_STELLAR_RPC_URL",
+            "SPRINT9_STELLAR_RPC_URL",
             &["http://", "https://"],
         )?;
 
         if self.db_max_connections == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_DB_MAX_CONNECTIONS",
+                key: "SPRINT9_DB_MAX_CONNECTIONS",
                 reason: String::from("must be greater than zero"),
             });
         }
         if self.db_min_connections == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_DB_MIN_CONNECTIONS",
+                key: "SPRINT9_DB_MIN_CONNECTIONS",
                 reason: String::from("must be greater than zero"),
             });
         }
         if self.db_acquire_timeout_secs == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_DB_ACQUIRE_TIMEOUT_SECS",
+                key: "SPRINT9_DB_ACQUIRE_TIMEOUT_SECS",
                 reason: String::from("must be greater than zero"),
             });
         }
         if self.db_connect_max_attempts == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_DB_CONNECT_MAX_ATTEMPTS",
+                key: "SPRINT9_DB_CONNECT_MAX_ATTEMPTS",
                 reason: String::from("must be at least one"),
             });
         }
         if self.rpc_health_timeout_secs == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_RPC_HEALTH_TIMEOUT_SECS",
+                key: "SPRINT9_RPC_HEALTH_TIMEOUT_SECS",
                 reason: String::from("must be greater than zero"),
             });
         }
         if self.rpc_health_retry_count == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_RPC_HEALTH_RETRY_COUNT",
+                key: "SPRINT9_RPC_HEALTH_RETRY_COUNT",
                 reason: String::from("must be at least one"),
             });
         }
@@ -293,31 +293,31 @@ impl Config {
         }
         if self.treasury_fee_bps > 10_000 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_TREASURY_FEE_BPS",
+                key: "SPRINT9_TREASURY_FEE_BPS",
                 reason: String::from("must be <= 10000 (100%)"),
             });
         }
         if self.referral_fee_bps > 10_000 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_REFERRAL_FEE_BPS",
+                key: "SPRINT9_REFERRAL_FEE_BPS",
                 reason: String::from("must be <= 10000 (100%)"),
             });
         }
         if self.cors_allowed_origins.is_empty() {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                 reason: String::from("must contain at least one origin"),
             });
         }
         if let Err(reason) = crate::jwt::verify_jwt_secret(&self.secret_key) {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_SECRET_KEY",
+                key: "SPRINT9_SECRET_KEY",
                 reason: reason.to_string(),
             });
         }
         if self.indexer_max_batch_size == 0 {
             return Err(ConfigError::InvalidValue {
-                key: "PREDIFI_INDEXER_MAX_BATCH_SIZE",
+                key: "SPRINT9_INDEXER_MAX_BATCH_SIZE",
                 reason: String::from("must be greater than zero"),
             });
         }
@@ -417,7 +417,7 @@ impl fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
-/// Parse and strictly validate the `PREDIFI_CORS_ALLOWED_ORIGINS` environment variable.
+/// Parse and strictly validate the `SPRINT9_CORS_ALLOWED_ORIGINS` environment variable.
 ///
 /// The value must be a comma-separated list of origins.  Each origin must:
 /// - Use the `http` or `https` scheme.
@@ -427,7 +427,7 @@ impl std::error::Error for ConfigError {}
 ///
 /// Returns the default origins when the variable is absent.
 fn parse_cors_origins(vars: &HashMap<String, String>) -> Result<Vec<String>, ConfigError> {
-    let raw = match vars.get("PREDIFI_CORS_ALLOWED_ORIGINS") {
+    let raw = match vars.get("SPRINT9_CORS_ALLOWED_ORIGINS") {
         Some(v) => v.clone(),
         None => {
             return Ok(DEFAULT_CORS_ORIGINS.iter().map(|s| s.to_string()).collect());
@@ -442,7 +442,7 @@ fn parse_cors_origins(vars: &HashMap<String, String>) -> Result<Vec<String>, Con
 
     if origins.is_empty() {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: String::from("must contain at least one origin"),
         });
     }
@@ -464,7 +464,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
     // Reject wildcards and the special `null` origin outright.
     if origin == "*" || origin.eq_ignore_ascii_case("null") {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: format!(
                 "'{}' is not a valid origin — wildcards and 'null' are not permitted",
                 origin
@@ -479,7 +479,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
         r
     } else {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: format!(
                 "'{}' is not a valid origin — must start with 'http://' or 'https://'",
                 origin
@@ -490,7 +490,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
     // Reject fragments and query strings.
     if rest.contains('#') || rest.contains('?') {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: format!(
                 "'{}' is not a valid origin — must not contain a query string or fragment",
                 origin
@@ -507,7 +507,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
     // A path other than "" or "/" is not allowed in an origin.
     if !path.is_empty() && path != "/" {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: format!(
                 "'{}' is not a valid origin — must not contain a path component",
                 origin
@@ -525,7 +525,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
                 let port: u32 = port_str.parse().unwrap_or(u32::MAX);
                 if port > 65535 {
                     return Err(ConfigError::InvalidValue {
-                        key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                        key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                         reason: format!(
                             "'{}' is not a valid origin — port {} is out of range (0-65535)",
                             origin, port_str
@@ -542,7 +542,7 @@ fn validate_cors_origin(origin: &str) -> Result<(), ConfigError> {
 
     if host.is_empty() {
         return Err(ConfigError::InvalidValue {
-            key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+            key: "SPRINT9_CORS_ALLOWED_ORIGINS",
             reason: format!(
                 "'{}' is not a valid origin — host must not be empty",
                 origin
@@ -686,7 +686,7 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_port() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_APP_PORT"),
+            String::from("SPRINT9_APP_PORT"),
             String::from("not-a-number"),
         )]);
         let error = Config::from_map(&vars).expect_err("port must be numeric");
@@ -695,7 +695,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidNumber {
-                    key: "PREDIFI_APP_PORT",
+                    key: "SPRINT9_APP_PORT",
                     ..
                 }
             ),
@@ -707,11 +707,11 @@ mod tests {
     fn config_rejects_min_connections_larger_than_max() {
         let vars = HashMap::from([
             (
-                String::from("PREDIFI_DB_MIN_CONNECTIONS"),
+                String::from("SPRINT9_DB_MIN_CONNECTIONS"),
                 String::from("20"),
             ),
             (
-                String::from("PREDIFI_DB_MAX_CONNECTIONS"),
+                String::from("SPRINT9_DB_MAX_CONNECTIONS"),
                 String::from("10"),
             ),
         ]);
@@ -721,7 +721,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_DB_MIN_CONNECTIONS",
+                    key: "SPRINT9_DB_MIN_CONNECTIONS",
                     ..
                 }
             ),
@@ -742,7 +742,7 @@ mod tests {
     #[test]
     fn cors_accepts_valid_https_origin() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com"),
         )]);
         let config = Config::from_map(&vars).expect("valid https origin should be accepted");
@@ -752,7 +752,7 @@ mod tests {
     #[test]
     fn cors_accepts_valid_http_origin_with_port() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("http://localhost:5173"),
         )]);
         let config = Config::from_map(&vars).expect("http origin with port should be accepted");
@@ -762,7 +762,7 @@ mod tests {
     #[test]
     fn cors_accepts_multiple_valid_origins() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://app.example.com,https://admin.example.com"),
         )]);
         let config = Config::from_map(&vars).expect("multiple valid origins should be accepted");
@@ -775,7 +775,7 @@ mod tests {
     #[test]
     fn cors_trims_whitespace_around_origins() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("  https://app.example.com , https://admin.example.com  "),
         )]);
         let config = Config::from_map(&vars).expect("whitespace should be trimmed");
@@ -788,7 +788,7 @@ mod tests {
     #[test]
     fn cors_rejects_wildcard() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("*"),
         )]);
         let error = Config::from_map(&vars).expect_err("wildcard must be rejected");
@@ -796,7 +796,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -807,7 +807,7 @@ mod tests {
     #[test]
     fn cors_rejects_null_origin() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("null"),
         )]);
         let error = Config::from_map(&vars).expect_err("null origin must be rejected");
@@ -815,7 +815,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -826,7 +826,7 @@ mod tests {
     #[test]
     fn cors_rejects_missing_scheme() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("example.com"),
         )]);
         let error = Config::from_map(&vars).expect_err("origin without scheme must be rejected");
@@ -834,7 +834,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -845,7 +845,7 @@ mod tests {
     #[test]
     fn cors_rejects_ftp_scheme() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("ftp://example.com"),
         )]);
         let error = Config::from_map(&vars).expect_err("ftp scheme must be rejected");
@@ -853,7 +853,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -864,7 +864,7 @@ mod tests {
     #[test]
     fn cors_rejects_origin_with_path() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com/api"),
         )]);
         let error = Config::from_map(&vars).expect_err("origin with path must be rejected");
@@ -872,7 +872,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -883,7 +883,7 @@ mod tests {
     #[test]
     fn cors_rejects_origin_with_query_string() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com?foo=bar"),
         )]);
         let error = Config::from_map(&vars).expect_err("origin with query string must be rejected");
@@ -891,7 +891,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -902,7 +902,7 @@ mod tests {
     #[test]
     fn cors_rejects_origin_with_fragment() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com#section"),
         )]);
         let error = Config::from_map(&vars).expect_err("origin with fragment must be rejected");
@@ -910,7 +910,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -921,7 +921,7 @@ mod tests {
     #[test]
     fn cors_rejects_port_out_of_range() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com:99999"),
         )]);
         let error = Config::from_map(&vars).expect_err("port > 65535 must be rejected");
@@ -929,7 +929,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -940,7 +940,7 @@ mod tests {
     #[test]
     fn cors_rejects_empty_list() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("   "),
         )]);
         let error = Config::from_map(&vars).expect_err("empty origin list must be rejected");
@@ -948,7 +948,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_CORS_ALLOWED_ORIGINS",
+                    key: "SPRINT9_CORS_ALLOWED_ORIGINS",
                     ..
                 }
             ),
@@ -962,14 +962,14 @@ mod tests {
     #[test]
     fn missing_required_error_when_variable_absent() {
         let vars = HashMap::new();
-        let error = get_required_string(&vars, "PREDIFI_SECRET_KEY", "JWT signing secret")
+        let error = get_required_string(&vars, "SPRINT9_SECRET_KEY", "JWT signing secret")
             .expect_err("absent required variable must produce an error");
 
         assert!(
             matches!(
                 error,
                 ConfigError::MissingRequired {
-                    key: "PREDIFI_SECRET_KEY",
+                    key: "SPRINT9_SECRET_KEY",
                     ..
                 }
             ),
@@ -981,10 +981,10 @@ mod tests {
     #[test]
     fn required_string_succeeds_when_variable_present() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_SECRET_KEY"),
+            String::from("SPRINT9_SECRET_KEY"),
             String::from("supersecret"),
         )]);
-        let value = get_required_string(&vars, "PREDIFI_SECRET_KEY", "JWT signing secret")
+        let value = get_required_string(&vars, "SPRINT9_SECRET_KEY", "JWT signing secret")
             .expect("present required variable must succeed");
         assert_eq!(value, "supersecret");
     }
@@ -993,12 +993,12 @@ mod tests {
     #[test]
     fn missing_required_display_includes_key_and_description() {
         let error = ConfigError::MissingRequired {
-            key: "PREDIFI_SECRET_KEY",
+            key: "SPRINT9_SECRET_KEY",
             description: "JWT signing secret",
         };
         let msg = error.to_string();
         assert!(
-            msg.contains("PREDIFI_SECRET_KEY"),
+            msg.contains("SPRINT9_SECRET_KEY"),
             "error message must contain the variable name, got: {msg}"
         );
         assert!(
@@ -1010,11 +1010,11 @@ mod tests {
     /// `InvalidNumber` display message includes the variable name and bad value.
     #[test]
     fn invalid_number_display_includes_key_and_value() {
-        let vars = HashMap::from([(String::from("PREDIFI_APP_PORT"), String::from("not-a-port"))]);
+        let vars = HashMap::from([(String::from("SPRINT9_APP_PORT"), String::from("not-a-port"))]);
         let error = Config::from_map(&vars).expect_err("non-numeric port must fail");
         let msg = error.to_string();
         assert!(
-            msg.contains("PREDIFI_APP_PORT"),
+            msg.contains("SPRINT9_APP_PORT"),
             "error message must contain the variable name, got: {msg}"
         );
         assert!(
@@ -1028,18 +1028,18 @@ mod tests {
     fn invalid_value_display_includes_key_and_reason() {
         let vars = HashMap::from([
             (
-                String::from("PREDIFI_DB_MIN_CONNECTIONS"),
+                String::from("SPRINT9_DB_MIN_CONNECTIONS"),
                 String::from("50"),
             ),
             (
-                String::from("PREDIFI_DB_MAX_CONNECTIONS"),
+                String::from("SPRINT9_DB_MAX_CONNECTIONS"),
                 String::from("10"),
             ),
         ]);
         let error = Config::from_map(&vars).expect_err("min > max must fail");
         let msg = error.to_string();
         assert!(
-            msg.contains("PREDIFI_DB_MIN_CONNECTIONS"),
+            msg.contains("SPRINT9_DB_MIN_CONNECTIONS"),
             "error message must contain the variable name, got: {msg}"
         );
     }
@@ -1048,7 +1048,7 @@ mod tests {
 
     #[test]
     fn config_reads_host_from_env() {
-        let vars = HashMap::from([(String::from("PREDIFI_APP_HOST"), String::from("127.0.0.1"))]);
+        let vars = HashMap::from([(String::from("SPRINT9_APP_HOST"), String::from("127.0.0.1"))]);
         let config = Config::from_map(&vars).unwrap();
         assert_eq!(config.host, "127.0.0.1");
     }
@@ -1056,7 +1056,7 @@ mod tests {
     #[test]
     fn config_reads_database_url_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_DATABASE_URL"),
+            String::from("SPRINT9_DATABASE_URL"),
             String::from("postgres://user:pass@db:5432/mydb"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1066,7 +1066,7 @@ mod tests {
     #[test]
     fn config_reads_stellar_rpc_url_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_STELLAR_RPC_URL"),
+            String::from("SPRINT9_STELLAR_RPC_URL"),
             String::from("https://my-rpc.example.com"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1076,7 +1076,7 @@ mod tests {
     #[test]
     fn config_reads_redis_url_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_REDIS_URL"),
+            String::from("SPRINT9_REDIS_URL"),
             String::from("redis://redis-host:6380"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1094,7 +1094,7 @@ mod tests {
 
     #[test]
     fn config_reads_port_from_env() {
-        let vars = HashMap::from([(String::from("PREDIFI_APP_PORT"), String::from("8080"))]);
+        let vars = HashMap::from([(String::from("SPRINT9_APP_PORT"), String::from("8080"))]);
         let config = Config::from_map(&vars).unwrap();
         assert_eq!(config.port, 8080);
     }
@@ -1102,7 +1102,7 @@ mod tests {
     #[test]
     fn config_reads_db_max_connections_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_DB_MAX_CONNECTIONS"),
+            String::from("SPRINT9_DB_MAX_CONNECTIONS"),
             String::from("25"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1112,13 +1112,13 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_db_max_connections() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_DB_MAX_CONNECTIONS"),
+            String::from("SPRINT9_DB_MAX_CONNECTIONS"),
             String::from("x"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_DB_MAX_CONNECTIONS",
+                key: "SPRINT9_DB_MAX_CONNECTIONS",
                 ..
             })
         ));
@@ -1127,7 +1127,7 @@ mod tests {
     #[test]
     fn config_reads_db_acquire_timeout_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_DB_ACQUIRE_TIMEOUT_SECS"),
+            String::from("SPRINT9_DB_ACQUIRE_TIMEOUT_SECS"),
             String::from("60"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1137,13 +1137,13 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_db_acquire_timeout() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_DB_ACQUIRE_TIMEOUT_SECS"),
+            String::from("SPRINT9_DB_ACQUIRE_TIMEOUT_SECS"),
             String::from("never"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_DB_ACQUIRE_TIMEOUT_SECS",
+                key: "SPRINT9_DB_ACQUIRE_TIMEOUT_SECS",
                 ..
             })
         ));
@@ -1152,7 +1152,7 @@ mod tests {
     #[test]
     fn config_reads_rpc_health_timeout_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_RPC_HEALTH_TIMEOUT_SECS"),
+            String::from("SPRINT9_RPC_HEALTH_TIMEOUT_SECS"),
             String::from("5"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1162,13 +1162,13 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_rpc_health_timeout() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_RPC_HEALTH_TIMEOUT_SECS"),
+            String::from("SPRINT9_RPC_HEALTH_TIMEOUT_SECS"),
             String::from("fast"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_RPC_HEALTH_TIMEOUT_SECS",
+                key: "SPRINT9_RPC_HEALTH_TIMEOUT_SECS",
                 ..
             })
         ));
@@ -1177,7 +1177,7 @@ mod tests {
     #[test]
     fn config_reads_rpc_health_retry_count_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_RPC_HEALTH_RETRY_COUNT"),
+            String::from("SPRINT9_RPC_HEALTH_RETRY_COUNT"),
             String::from("5"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1188,13 +1188,13 @@ mod tests {
     fn config_rejects_rpc_health_retry_count_overflow() {
         // u8 max is 255; 300 overflows
         let vars = HashMap::from([(
-            String::from("PREDIFI_RPC_HEALTH_RETRY_COUNT"),
+            String::from("SPRINT9_RPC_HEALTH_RETRY_COUNT"),
             String::from("300"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_RPC_HEALTH_RETRY_COUNT",
+                key: "SPRINT9_RPC_HEALTH_RETRY_COUNT",
                 ..
             })
         ));
@@ -1221,7 +1221,7 @@ mod tests {
 
     // ── Graceful shutdown timeout ─────────────────────────────────────────────
 
-    /// When `PREDIFI_SHUTDOWN_TIMEOUT_SECS` is absent we fall back to the
+    /// When `SPRINT9_SHUTDOWN_TIMEOUT_SECS` is absent we fall back to the
     /// compiled-in default.
     #[test]
     fn shutdown_timeout_defaults_when_env_absent() {
@@ -1234,7 +1234,7 @@ mod tests {
     #[test]
     fn shutdown_timeout_reads_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_SHUTDOWN_TIMEOUT_SECS"),
+            String::from("SPRINT9_SHUTDOWN_TIMEOUT_SECS"),
             String::from("60"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1246,13 +1246,13 @@ mod tests {
     #[test]
     fn shutdown_timeout_rejects_zero() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_SHUTDOWN_TIMEOUT_SECS"),
+            String::from("SPRINT9_SHUTDOWN_TIMEOUT_SECS"),
             String::from("0"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidValue {
-                key: "PREDIFI_SHUTDOWN_TIMEOUT_SECS",
+                key: "SPRINT9_SHUTDOWN_TIMEOUT_SECS",
                 ..
             })
         ));
@@ -1262,13 +1262,13 @@ mod tests {
     #[test]
     fn shutdown_timeout_rejects_non_numeric() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_SHUTDOWN_TIMEOUT_SECS"),
+            String::from("SPRINT9_SHUTDOWN_TIMEOUT_SECS"),
             String::from("fast"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_SHUTDOWN_TIMEOUT_SECS",
+                key: "SPRINT9_SHUTDOWN_TIMEOUT_SECS",
                 ..
             })
         ));
@@ -1277,7 +1277,7 @@ mod tests {
     #[test]
     fn config_reads_treasury_fee_bps_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_TREASURY_FEE_BPS"),
+            String::from("SPRINT9_TREASURY_FEE_BPS"),
             String::from("500"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1287,13 +1287,13 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_treasury_fee_bps() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_TREASURY_FEE_BPS"),
+            String::from("SPRINT9_TREASURY_FEE_BPS"),
             String::from("high"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_TREASURY_FEE_BPS",
+                key: "SPRINT9_TREASURY_FEE_BPS",
                 ..
             })
         ));
@@ -1302,7 +1302,7 @@ mod tests {
     #[test]
     fn config_reads_referral_fee_bps_from_env() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_REFERRAL_FEE_BPS"),
+            String::from("SPRINT9_REFERRAL_FEE_BPS"),
             String::from("3000"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1312,13 +1312,13 @@ mod tests {
     #[test]
     fn config_rejects_non_numeric_referral_fee_bps() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_REFERRAL_FEE_BPS"),
+            String::from("SPRINT9_REFERRAL_FEE_BPS"),
             String::from("lots"),
         )]);
         assert!(matches!(
             Config::from_map(&vars),
             Err(ConfigError::InvalidNumber {
-                key: "PREDIFI_REFERRAL_FEE_BPS",
+                key: "SPRINT9_REFERRAL_FEE_BPS",
                 ..
             })
         ));
@@ -1336,7 +1336,7 @@ mod tests {
     #[test]
     fn sentry_dsn_is_some_when_set() {
         let vars = HashMap::from([(
-            String::from("PREDIFI_SENTRY_DSN"),
+            String::from("SPRINT9_SENTRY_DSN"),
             String::from("https://abc@sentry.io/123"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1351,8 +1351,8 @@ mod tests {
     #[test]
     fn bind_address_combines_host_and_port() {
         let vars = HashMap::from([
-            (String::from("PREDIFI_APP_HOST"), String::from("0.0.0.0")),
-            (String::from("PREDIFI_APP_PORT"), String::from("9000")),
+            (String::from("SPRINT9_APP_HOST"), String::from("0.0.0.0")),
+            (String::from("SPRINT9_APP_PORT"), String::from("9000")),
         ]);
         let config = Config::from_map(&vars).unwrap();
         assert_eq!(config.bind_address(), "0.0.0.0:9000");
@@ -1365,7 +1365,7 @@ mod tests {
         // A bare trailing slash (scheme://host/) is permitted — it is equivalent
         // to scheme://host and browsers may normalise to this form.
         let vars = HashMap::from([(
-            String::from("PREDIFI_CORS_ALLOWED_ORIGINS"),
+            String::from("SPRINT9_CORS_ALLOWED_ORIGINS"),
             String::from("https://example.com/"),
         )]);
         let config = Config::from_map(&vars).unwrap();
@@ -1383,7 +1383,7 @@ mod tests {
             matches!(
                 error,
                 ConfigError::InvalidValue {
-                    key: "PREDIFI_DATABASE_URL",
+                    key: "SPRINT9_DATABASE_URL",
                     ..
                 }
             ),
@@ -1400,7 +1400,7 @@ mod tests {
         assert!(matches!(
             config.validate(),
             Err(ConfigError::InvalidValue {
-                key: "PREDIFI_TREASURY_FEE_BPS",
+                key: "SPRINT9_TREASURY_FEE_BPS",
                 ..
             })
         ));
@@ -1413,3 +1413,5 @@ mod tests {
             .expect("default test config must be valid");
     }
 }
+
+

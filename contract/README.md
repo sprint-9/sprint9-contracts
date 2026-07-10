@@ -23,7 +23,7 @@ This repository uses the recommended structure for a Soroban project:
 
 ## 💹 PriceFeed Integration & Price-based Pools
 
-Predifi supports automated "Price-based Pools" that resolve automatically based on real-time asset prices from decentralized oracles (e.g., Pyth Network).
+sprint9 supports automated "Price-based Pools" that resolve automatically based on real-time asset prices from decentralized oracles (e.g., Pyth Network).
 
 ### PriceCondition Configuration
 
@@ -51,3 +51,4 @@ Once the pool's `end_time` plus the global `resolution_delay` has passed, anyone
 The contract exposes a public read-only `is_whitelisted(pool_id, user)` helper.
 It returns `true` only when that address has an explicit whitelist entry stored
 for the pool, and `false` otherwise.
+

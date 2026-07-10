@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # wasm_size_check.sh
 # ---------------------------------------------------------------------------
-# Checks the size of the compiled predifi-contract WASM binary and fails
+# Checks the size of the compiled sprint9-contract WASM binary and fails
 # the build if it exceeds WASM_SIZE_THRESHOLD_KB (default: 200 KB).
 #
 # Usage (run from the `contract/` workspace root):
@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-WASM_FILE="${WASM_FILE:-target/wasm32-unknown-unknown/release/predifi_contract.wasm}"
+WASM_FILE="${WASM_FILE:-target/wasm32-unknown-unknown/release/sprint9_contract.wasm}"
 THRESHOLD_KB="${WASM_SIZE_THRESHOLD_KB:-200}"
 # Soroban hard limit is 256 KB
 SOROBAN_HARD_LIMIT_KB=256
@@ -26,7 +26,7 @@ if [[ ! -f "${WASM_FILE}" ]]; then
   echo "      cargo build --target wasm32-unknown-unknown --release"
   echo ""
   echo "    If you are running this script from a different directory, set:"
-  echo "      WASM_FILE=<path/to/predifi_contract.wasm> bash scripts/wasm_size_check.sh"
+  echo "      WASM_FILE=<path/to/sprint9_contract.wasm> bash scripts/wasm_size_check.sh"
   exit 1
 fi
 
@@ -92,3 +92,4 @@ else
   echo "══════════════════════════════════════════════"
   exit 0
 fi
+

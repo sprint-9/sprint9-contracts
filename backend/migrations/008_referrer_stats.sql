@@ -89,3 +89,4 @@ CREATE TRIGGER trg_referrals_maintain_stats
     AFTER INSERT ON referrals
     FOR EACH ROW
     EXECUTE FUNCTION maintain_referrer_stats();
+

@@ -28,7 +28,7 @@ COPY src ./src
 
 # Build the application with optimizations
 RUN cargo build --release --locked && \
-    strip /app/target/release/predifi-backend
+    strip /app/target/release/sprint9-backend
 
 # ── Runtime Stage ────────────────────────────────────────────────────────────
 # Minimal runtime image using debian:bookworm-slim to keep size < 100MB.
@@ -45,24 +45,25 @@ RUN apt-get update && \
     && apt-get clean
 
 # Create non-root user for security
-RUN useradd -m -u 1000 -s /bin/bash predifi && \
-    chown -R predifi:predifi /app
+RUN useradd -m -u 1000 -s /bin/bash sprint9 && \
+    chown -R sprint9:sprint9 /app
 
 # Copy binary from builder
-COPY --from=builder --chown=predifi:predifi /app/target/release/predifi-backend /usr/local/bin/predifi-backend
+COPY --from=builder --chown=sprint9:sprint9 /app/target/release/sprint9-backend /usr/local/bin/sprint9-backend
 
 # Switch to non-root user
-USER predifi
+USER sprint9
 
 # Environment configuration
-ENV PREDIFI_APP_HOST=0.0.0.0
-ENV PREDIFI_APP_PORT=3000
+ENV sprint9_APP_HOST=0.0.0.0
+ENV sprint9_APP_PORT=3000
 ENV RUST_LOG=info
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD ["/usr/local/bin/predifi-backend", "--version"] || exit 1
+    CMD ["/usr/local/bin/sprint9-backend", "--version"] || exit 1
 
 EXPOSE 3000
 
-CMD ["predifi-backend"]
+CMD ["sprint9-backend"]
+

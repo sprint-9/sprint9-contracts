@@ -80,7 +80,7 @@ jobs:
           WASM_DIR="target/wasm32-unknown-unknown/release"
           echo "| Contract | Raw (bytes) | After wasm-opt -O3 (bytes) | Reduction |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          for CONTRACT in predifi_contract access_control; do
+          for CONTRACT in sprint9_contract access_control; do
             RAW="${WASM_DIR}/${CONTRACT}.wasm"
             OPT="${WASM_DIR}/${CONTRACT}.wasm-opt.wasm"
             [[ -f "$RAW" ]] || continue
@@ -103,7 +103,7 @@ jobs:
       - name: Print WASM size summary
         if: always()
         run: |
-          WASM="target/wasm32-unknown-unknown/release/predifi_contract.wasm"
+          WASM="target/wasm32-unknown-unknown/release/sprint9_contract.wasm"
           if [[ -f "$WASM" ]]; then
             BYTES=$(wc -c < "$WASM")
             KB=$(( BYTES / 1024 ))
@@ -115,10 +115,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: predifi-wasm-${{ github.sha }}
+          name: sprint9-wasm-${{ github.sha }}
           path: |
-            contract/target/wasm32-unknown-unknown/release/predifi_contract.wasm
-            contract/target/wasm32-unknown-unknown/release/predifi_contract.wasm-opt.wasm
+            contract/target/wasm32-unknown-unknown/release/sprint9_contract.wasm
+            contract/target/wasm32-unknown-unknown/release/sprint9_contract.wasm-opt.wasm
             contract/target/wasm32-unknown-unknown/release/access_control.wasm
             contract/target/wasm32-unknown-unknown/release/access_control.wasm-opt.wasm
           if-no-files-found: ignore
@@ -164,3 +164,4 @@ jobs:
 
       - name: Run tests (unit + integration)
         run: cargo test --workspace
+

@@ -1,10 +1,10 @@
-# Contributing to Predifi Smart Contracts
+# Contributing to sprint9 Smart Contracts
 
-Welcome! We appreciate your interest in contributing to the Predifi smart contracts. This guide will help you set up your environment and understand our development workflow.
+Welcome! We appreciate your interest in contributing to the sprint9 smart contracts. This guide will help you set up your environment and understand our development workflow.
 
 ## 🛠 Environment Setup
 
-To build and test the Predifi smart contracts, you need the following tools installed:
+To build and test the sprint9 smart contracts, you need the following tools installed:
 
 ### 1. Rust
 We use the **Rust Edition 2021**. Ensure you have the latest stable version of Rust installed.
@@ -78,13 +78,13 @@ Alternatively, you can deploy and test against the public Stellar Testnet. Use t
 3. **Pull Requests**: Provide a detailed description of your changes and link them to any relevant issues.
 
 Happy coding! 🚀
-# Contributing to PrediFi Contracts
+# Contributing to sprint9 Contracts
 
-Thank you for your interest in contributing to PrediFi! This guide will help you set up your development environment and understand the workflow for contributing to our smart contracts.
+Thank you for your interest in contributing to sprint9! This guide will help you set up your development environment and understand the workflow for contributing to our smart contracts.
 
 ## 🛠️ Environment Setup
 
-To build and test the PrediFi smart contracts, you'll need the following tools:
+To build and test the sprint9 smart contracts, you'll need the following tools:
 
 1.  **Rust**: Install the latest stable version of Rust via [rustup](https://rustup.rs/).
     ```bash
@@ -154,4 +154,5 @@ All pull requests must pass the CI checks, which include:
 Please ensure your changes are well-documented and include tests where appropriate.
 
 =======
+
 

@@ -59,7 +59,7 @@ echo ""
 # 1. Missing WASM file → exit 1 + helpful message
 echo "▶  1. Missing WASM file"
 RUN_EXIT=0
-RUN_OUTPUT=$(WASM_FILE="/tmp/nonexistent_predifi.wasm" bash "${SCRIPT}" 2>&1) || RUN_EXIT=$?
+RUN_OUTPUT=$(WASM_FILE="/tmp/nonexistent_sprint9.wasm" bash "${SCRIPT}" 2>&1) || RUN_EXIT=$?
 if [[ "${RUN_EXIT}" -eq 1 ]]; then
   pass "exits with code 1 when WASM file is missing"
 else
@@ -234,3 +234,4 @@ else
   echo -e "${GREEN}  ✓ All tests passed.${RESET}"
   exit 0
 fi
+

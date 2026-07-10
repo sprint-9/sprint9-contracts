@@ -1,18 +1,18 @@
 [workspace]
 
 [package]
-name = "predifi-backend"
+name = "sprint9-backend"
 version = "0.1.0"
 edition = "2021"
-description = "Axum HTTP backend for the PrediFi platform"
+description = "Axum HTTP backend for the Sprint9 platform"
 readme = "README.md"
 
 [[bin]]
-name = "predifi-backend"
+name = "sprint9-backend"
 path = "src/main.rs"
 
 [[bin]]
-name = "predifi-seed"
+name = "sprint9-seed"
 path = "src/bin/seed.rs"
 
 [dependencies]
@@ -47,7 +47,7 @@ utoipa = { version = "5.4.0", features = ["axum_extras", "chrono"] }
 redis = { version = "0.25", features = ["tokio-comp", "connection-manager"] }
 sysinfo = "0.37"
 uuid = { version = "1", features = ["v4", "serde"] }
-predifi-errors = { path = "../contract/contracts/predifi-errors", features = ["std"] }
+sprint9-errors = { path = "../contract/contracts/sprint9-errors", features = ["std"] }
 jsonwebtoken = "9"
 governor = "0.8"
 tower_governor = "0.4"

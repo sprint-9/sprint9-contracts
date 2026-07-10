@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# build.sh - Build and optimize PrediFi Soroban smart contracts
+# build.sh - Build and optimize sprint9 Soroban smart contracts
 #
 # DESCRIPTION:
 #   Compiles the Soroban contracts to WASM using the Soroban CLI, then
@@ -48,8 +48,8 @@ fi
 # Optimize contracts with bulk memory support
 # Note: Soroban requires bulk memory operations to be enabled
 wasm-opt -Oz --enable-bulk-memory \
-    target/wasm32-unknown-unknown/release/predifi_contract.wasm \
-    -o target/wasm32-unknown-unknown/release/predifi_contract_optimized.wasm
+    target/wasm32-unknown-unknown/release/sprint9_contract.wasm \
+    -o target/wasm32-unknown-unknown/release/sprint9_contract_optimized.wasm
 
 wasm-opt -Oz --enable-bulk-memory \
     target/wasm32-unknown-unknown/release/access_control.wasm \
@@ -59,9 +59,10 @@ echo ""
 echo "Build complete!"
 echo ""
 echo "Original WASM files:"
-ls -lh target/wasm32-unknown-unknown/release/predifi_contract.wasm
+ls -lh target/wasm32-unknown-unknown/release/sprint9_contract.wasm
 ls -lh target/wasm32-unknown-unknown/release/access_control.wasm
 echo ""
 echo "Optimized WASM files (use these for deployment):"
-ls -lh target/wasm32-unknown-unknown/release/predifi_contract_optimized.wasm
+ls -lh target/wasm32-unknown-unknown/release/sprint9_contract_optimized.wasm
 ls -lh target/wasm32-unknown-unknown/release/access_control_optimized.wasm
+

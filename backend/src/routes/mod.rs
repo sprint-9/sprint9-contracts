@@ -96,7 +96,7 @@ mod tests {
         let pool = PgPoolOptions::new()
             .max_connections(1)
             .acquire_timeout(std::time::Duration::from_secs(1))
-            .connect_lazy("postgres://localhost:5432/predifi_routes_test")
+            .connect_lazy("postgres://localhost:5432/sprint9_routes_test")
             .expect("lazy pool");
         router_with_db(
             Arc::new(Config::default_for_test()),
@@ -120,7 +120,7 @@ mod tests {
 
         let body = body_string(response.into_body()).await;
         assert!(
-            body.contains("\"name\":\"predifi-backend\"") && body.contains("\"version\":\"v1\""),
+            body.contains("\"name\":\"sprint9-backend\"") && body.contains("\"version\":\"v1\""),
             "body should describe the v1 API, got: {body}"
         );
     }
@@ -285,3 +285,4 @@ mod tests {
         );
     }
 }
+

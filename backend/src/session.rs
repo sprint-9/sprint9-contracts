@@ -16,7 +16,7 @@ use serde::Deserialize;
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct UserSession {
     /// The principal identifier extracted from the Authorization token.
-    /// For PrediFi this is commonly the user's wallet address (e.g. `G...`).
+    /// For sprint9 this is commonly the user's wallet address (e.g. `G...`).
     pub user_address: String,
 }
 
@@ -56,3 +56,4 @@ where
         })
     }
 }
+

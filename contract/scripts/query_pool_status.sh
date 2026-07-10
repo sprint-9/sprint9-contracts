@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Query and print status/details for a specific PrediFi pool.
+# Query and print status/details for a specific sprint9 pool.
 #
 # Usage:
-#   ./query_pool_status.sh <network> <predifi_contract_id> <pool_id> [source]
+#   ./query_pool_status.sh <network> <sprint9_contract_id> <pool_id> [source]
 #
 # Example:
 #   ./query_pool_status.sh testnet CD... 7 default
@@ -17,7 +17,7 @@ SOURCE="${4:-default}"
 
 if [[ -z "${NETWORK}" || -z "${CONTRACT_ID}" || -z "${POOL_ID}" ]]; then
     echo "Error: missing required arguments."
-    echo "Usage: $0 <network> <predifi_contract_id> <pool_id> [source]"
+    echo "Usage: $0 <network> <sprint9_contract_id> <pool_id> [source]"
     exit 1
 fi
 
@@ -60,3 +60,4 @@ echo "${POOL_DATA}"
 echo ""
 echo "Pool stats:"
 echo "${POOL_STATS}"
+

@@ -1,4 +1,4 @@
-//! Central constants for the PrediFi backend.
+//! Central constants for the sprint9 backend.
 //!
 //! All magic numbers and hardcoded values used across the application are
 //! defined here so they can be referenced by name and changed in one place.
@@ -85,3 +85,4 @@ pub const DEFAULT_INDEXER_MAX_BATCH_SIZE: usize = 500;
 /// 30 s matches the default `terminationGracePeriodSeconds` for Kubernetes
 /// pods and gives long-tail requests (e.g. external RPCs) room to finish.
 pub const DEFAULT_SHUTDOWN_TIMEOUT_SECS: u64 = 30;
+

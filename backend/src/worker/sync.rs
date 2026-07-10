@@ -32,7 +32,7 @@ pub struct PoolSyncResult {
 /// Fetch `total_stake` for a pool from the Soroban contract via the backend
 /// RPC helper. Returns `None` if the pool is not found on-chain.
 ///
-/// This calls `get_pool_outcome_stakes` on the predifi contract and sums
+/// This calls `get_pool_outcome_stakes` on the sprint9 contract and sums
 /// all outcome stakes to compute the total.
 #[instrument(skip(config), name = "sync.fetch_contract_total_stake",
     fields(pool_id = pool_id))]
@@ -171,3 +171,4 @@ pub async fn run_full_sync(
 
     Ok(results)
 }
+

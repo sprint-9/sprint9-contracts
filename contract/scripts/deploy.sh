@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# PrediFi Contract Deployment Script
+# sprint9 Contract Deployment Script
 # ==============================================================================
 # Automates: Build -> Optimize -> Deploy -> Initialize
 # Usage: ./deploy.sh <network> <source_account>
@@ -66,7 +66,7 @@ cargo build --target wasm32-unknown-unknown --release
 # 2. Run explicit wasm-opt -O3 for smaller deployment footprints (Soroban/Rust best practice)
 echo "--- ⚡ Step 2: wasm-opt -O3 Optimization ---"
 wasm-opt -O3 -o "${AC_WASM}.opt.wasm" "$AC_WASM" || { echo "❌ wasm-opt failed for access_control"; exit 1; }
-wasm-opt -O3 -o "${PD_WASM}.opt.wasm" "$PD_WASM" || { echo "❌ wasm-opt failed for predifi_contract"; exit 1; }
+wasm-opt -O3 -o "${PD_WASM}.opt.wasm" "$PD_WASM" || { echo "❌ wasm-opt failed for sprint9_contract"; exit 1; }
 
 AC_WASM_OPT="${AC_WASM}.opt.wasm"
 PD_WASM_OPT="${PD_WASM}.opt.wasm"
@@ -77,7 +77,7 @@ $CLI contract optimize --wasm "$AC_WASM_OPT"
 $CLI contract optimize --wasm "$PD_WASM_OPT"
 
 AC_WASM_FINAL="$WASM_DIR/access_control.optimized.wasm"
-PD_WASM_FINAL="$WASM_DIR/predifi_contract.optimized.wasm"
+PD_WASM_FINAL="$WASM_DIR/sprint9_contract.optimized.wasm"
 
 
 # 5. Get Admin Address
@@ -105,17 +105,17 @@ $CLI contract invoke \
     init \
     --admin "$ADMIN_ADDRESS"
 
-# 6. Deploy & Initialize PredifiContract
-echo "--- ⚖️ Step 5: Deploying PredifiContract ---"
+# 6. Deploy & Initialize sprint9Contract
+echo "--- ⚖️ Step 5: Deploying sprint9Contract ---"
 PD_ID=$($CLI contract deploy \
     --wasm "$PD_WASM_FINAL" \
     --source "$SOURCE" \
     --network "$NETWORK")
 
 
-echo "✅ PredifiContract ID: $PD_ID"
+echo "✅ sprint9Contract ID: $PD_ID"
 
-echo "⚙️ Initializing PredifiContract..."
+echo "⚙️ Initializing sprint9Contract..."
 echo "   - Access Control: $AC_ID"
 echo "   - Treasury: $TREASURY_ADDRESS"
 echo "   - Fee (BPS): $FEE_BPS"
@@ -143,7 +143,7 @@ cat <<EOF > "$OUTPUT_FILE"
       "id": "$AC_ID",
       "admin": "$ADMIN_ADDRESS"
     },
-    "predifi_contract": {
+    "sprint9_contract": {
       "id": "$PD_ID",
       "treasury": "$TREASURY_ADDRESS",
       "fee_bps": $FEE_BPS
@@ -154,3 +154,4 @@ EOF
 
 echo "🎉 Deployment complete for $NETWORK!"
 echo "📄 Contract IDs saved to: $OUTPUT_FILE"
+

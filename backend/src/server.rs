@@ -57,7 +57,7 @@ async fn live() -> axum::response::Response {
     use axum::http::StatusCode;
     (
         StatusCode::OK,
-        Json(json!({ "status": "alive", "service": "predifi-backend" })),
+        Json(json!({ "status": "alive", "service": "sprint9-backend" })),
     )
         .into_response()
 }
@@ -124,7 +124,7 @@ async fn health(State(state): State<crate::routes::v1::AppState>) -> axum::respo
 
     let body = json!({
         "status": if all_healthy { "ok" } else { "error" },
-        "service": "predifi-backend",
+        "service": "sprint9-backend",
         "version": env!("CARGO_PKG_VERSION"),
         "dependencies": {
             "db": db_status,
@@ -198,7 +198,7 @@ async fn ready(State(state): State<crate::routes::v1::AppState>) -> axum::respon
 }
 
 async fn root() -> Json<serde_json::Value> {
-    Json(json!({ "message": "Welcome to the PrediFi backend", "api": "/api/v1" }))
+    Json(json!({ "message": "Welcome to the sprint9 backend", "api": "/api/v1" }))
 }
 
 async fn metrics_handler(State(state): State<crate::routes::v1::AppState>) -> impl IntoResponse {
@@ -490,7 +490,7 @@ mod tests {
 
     #[test]
     fn build_cors_accepts_valid_https_origin() {
-        let cfg = config_with_origins(vec!["https://predifi.app"]);
+        let cfg = config_with_origins(vec!["https://sprint9.app"]);
         let _layer = build_cors(&cfg);
     }
 
@@ -519,8 +519,8 @@ mod tests {
     #[test]
     fn build_cors_accepts_multiple_origins() {
         let cfg = config_with_origins(vec![
-            "https://predifi.app",
-            "https://staging.predifi.app",
+            "https://sprint9.app",
+            "https://staging.sprint9.app",
             "http://localhost:3000",
         ]);
         let _layer = build_cors(&cfg);
@@ -541,3 +541,4 @@ mod tests {
         assert_ne!(cfg_a.cors_allowed_origins, cfg_b.cors_allowed_origins);
     }
 }
+

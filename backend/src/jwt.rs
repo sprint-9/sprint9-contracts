@@ -105,11 +105,17 @@ impl std::fmt::Display for JwtVerifyError {
 
 impl std::error::Error for JwtVerifyError {}
 
-/// Claims extracted from a verified PrediFi JWT.
+/// Claims extracted from a verified Sprint9 JWT.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
-pub struct PredifiClaims {
+pub struct Sprint9Claims {
     /// Subject — the authenticated user's wallet address.
     pub sub: String,
+    /// Expiration timestamp (Unix epoch seconds).
+    pub exp: i64,
+    /// Issued at timestamp (Unix epoch seconds).
+    pub iat: i64,
+    /// JWT ID for revocation tracking.
+    pub jti: String,
 }
 
 /// Validate that the configured JWT signing secret meets minimum requirements.
@@ -153,24 +159,60 @@ pub fn validate_jwt_format(token: &str) -> Result<(), JwtFormatError> {
 }
 
 /// Verify a JWT against the configured HMAC secret and return decoded claims.
-pub fn verify_jwt_token(token: &str, secret: &str) -> Result<PredifiClaims, JwtVerifyError> {
+///
+/// # Security features
+/// - Validates token expiration (exp claim must be in the future)
+/// - Validates issued-at timestamp (iat must be in the past)
+/// - Validates JWT ID is present (for revocation tracking)
+/// - Enforces maximum token lifetime (24 hours)
+pub fn verify_jwt_token(token: &str, secret: &str) -> Result<Sprint9Claims, JwtVerifyError> {
     verify_jwt_secret(secret).map_err(JwtVerifyError::InvalidSecret)?;
     validate_jwt_format(token).map_err(JwtVerifyError::InvalidFormat)?;
 
     let mut validation = Validation::new(Algorithm::HS256);
-    validation.validate_exp = false;
-    validation.required_spec_claims.clear();
+    validation.validate_exp = true; // CRITICAL: Enable expiration validation
+    validation.required_spec_claims = std::collections::HashSet::from([
+        "sub".to_string(),
+        "exp".to_string(),
+        "iat".to_string(),
+        "jti".to_string(),
+    ]);
 
-    let token_data = decode::<PredifiClaims>(
+    let token_data = decode::<Sprint9Claims>(
         token,
         &DecodingKey::from_secret(secret.as_bytes()),
         &validation,
     )
     .map_err(map_decode_error)?;
 
-    if token_data.claims.sub.is_empty() {
+    // Additional security validations
+    let claims = &token_data.claims;
+    
+    if claims.sub.is_empty() {
         return Err(JwtVerifyError::Decode(
             "JWT subject claim must not be empty".to_string(),
+        ));
+    }
+
+    if claims.jti.is_empty() {
+        return Err(JwtVerifyError::Decode(
+            "JWT ID (jti) claim must not be empty".to_string(),
+        ));
+    }
+
+    // Validate iat is in the past
+    let now = chrono::Utc::now().timestamp();
+    if claims.iat > now {
+        return Err(JwtVerifyError::Decode(
+            "JWT issued-at (iat) claim cannot be in the future".to_string(),
+        ));
+    }
+
+    // Enforce maximum token lifetime (24 hours)
+    const MAX_TOKEN_LIFETIME_SECS: i64 = 86400;
+    if claims.exp - claims.iat > MAX_TOKEN_LIFETIME_SECS {
+        return Err(JwtVerifyError::Decode(
+            format!("JWT lifetime exceeds maximum allowed ({} hours)", MAX_TOKEN_LIFETIME_SECS / 3600),
         ));
     }
 
@@ -199,10 +241,32 @@ pub fn extract_bearer_token(header_value: &str) -> Option<&str> {
 pub fn sign_jwt_for_test(sub: &str, secret: &str) -> String {
     use jsonwebtoken::{encode, EncodingKey, Header};
 
+    let now = chrono::Utc::now().timestamp();
     encode(
         &Header::new(Algorithm::HS256),
-        &PredifiClaims {
+        &Sprint9Claims {
             sub: sub.to_string(),
+            exp: now + 900, // 15 minutes
+            iat: now,
+            jti: uuid::Uuid::new_v4().to_string(),
+        },
+        &EncodingKey::from_secret(secret.as_bytes()),
+    )
+    .expect("valid test JWT")
+}
+
+#[cfg(test)]
+pub fn sign_expired_jwt_for_test(sub: &str, secret: &str) -> String {
+    use jsonwebtoken::{encode, EncodingKey, Header};
+
+    let now = chrono::Utc::now().timestamp();
+    encode(
+        &Header::new(Algorithm::HS256),
+        &Sprint9Claims {
+            sub: sub.to_string(),
+            exp: now - 3600, // expired 1 hour ago
+            iat: now - 7200,
+            jti: uuid::Uuid::new_v4().to_string(),
         },
         &EncodingKey::from_secret(secret.as_bytes()),
     )
@@ -213,7 +277,7 @@ pub fn sign_jwt_for_test(sub: &str, secret: &str) -> String {
 mod tests {
     use super::*;
 
-    const TEST_SECRET: &str = "predifi-dev-secret-do-not-use-in-production-32";
+    const TEST_SECRET: &str = "sprint9-dev-secret-do-not-use-in-production-32";
 
     // A minimal but structurally valid JWT-shaped token (not a real signed token).
     const VALID_TOKEN: &str =
@@ -330,6 +394,14 @@ mod tests {
         let token = sign_jwt_for_test("GABC123", TEST_SECRET);
         let claims = verify_jwt_token(&token, TEST_SECRET).expect("valid token");
         assert_eq!(claims.sub, "GABC123");
+        assert!(!claims.jti.is_empty());
+    }
+
+    #[test]
+    fn verify_jwt_token_rejects_expired_token() {
+        let token = sign_expired_jwt_for_test("GABC123", TEST_SECRET);
+        let error = verify_jwt_token(&token, TEST_SECRET).expect_err("expired token");
+        assert_eq!(error, JwtVerifyError::Expired);
     }
 
     #[test]
@@ -380,3 +452,4 @@ mod tests {
         assert!(msg.contains("base64url"));
     }
 }
+

@@ -1,10 +1,11 @@
-//! # predifi-backend (library)
+//! # sprint9-backend (library)
 //!
-//! Library crate shared by the `predifi-backend` server binary and the
-//! `predifi-seed` database seeding binary.  All modules, router builders, and
+//! Library crate shared by the `sprint9-backend` server binary and the
+//! `sprint9-seed` database seeding binary.  All modules, router builders, and
 //! handlers live here so both binaries (and the test suite) share a single
 //! source of truth.
 
+pub mod circuit_breaker;
 pub mod config;
 pub mod constants;
 pub mod db;
@@ -14,6 +15,7 @@ pub mod metrics;
 pub mod openapi;
 pub mod price_cache;
 pub mod rate_limit;
+pub mod rate_limit_per_user;
 pub mod redis_cache;
 pub mod referrals;
 pub mod request_logger;
@@ -174,7 +176,7 @@ async fn health(State(state): State<routes::v1::AppState>) -> axum::response::Re
 
     let body = json!({
         "status": if all_healthy { "ok" } else { "error" },
-        "service": "predifi-backend",
+        "service": "sprint9-backend",
         "version": env!("CARGO_PKG_VERSION"),
         "dependencies": {
             "db": db_status,
@@ -200,7 +202,7 @@ async fn health(State(state): State<routes::v1::AppState>) -> axum::response::Re
 /// Root handler — returns a welcome message.
 async fn root() -> Json<serde_json::Value> {
     Json(json!({
-        "message": "Welcome to the PrediFi backend",
+        "message": "Welcome to the sprint9 backend",
         "api": "/api/v1"
     }))
 }
@@ -333,7 +335,7 @@ pub async fn run_server(config: Config) {
             .init();
     }
 
-    info!("starting predifi-backend server");
+    info!("starting sprint9-backend server");
 
     server::run(config).await;
 }
@@ -348,3 +350,5 @@ mod redis_integration_tests;
 mod test_support;
 #[cfg(test)]
 mod tests;
+
+

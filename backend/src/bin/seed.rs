@@ -1,15 +1,15 @@
-//! `predifi-seed` — database seed binary for local development (#1189).
+//! `sprint9-seed` — database seed binary for local development (#1189).
 //!
 //! Loads the runtime [`Config`] from `.env`/process environment, connects to
 //! the configured Postgres instance, runs all migrations so the schema is
-//! ready, and inserts deterministic sample data via [`predifi_backend::seed`].
+//! ready, and inserts deterministic sample data via [`sprint9_backend::seed`].
 //!
 //! See `--help` for supported flags.
 
 use std::process::ExitCode;
 
-use predifi_backend::config::Config;
-use predifi_backend::seed::{run_seed, SeedConfig, DEFAULT_NUM_POOLS};
+use sprint9_backend::config::Config;
+use sprint9_backend::seed::{run_seed, SeedConfig, DEFAULT_NUM_POOLS};
 use tracing::{error, info};
 
 #[tokio::main]
@@ -71,7 +71,7 @@ async fn main() -> ExitCode {
         "connecting to postgres"
     );
 
-    let pool = match predifi_backend::db::create_pool(&config).await {
+    let pool = match sprint9_backend::db::create_pool(&config).await {
         Ok(p) => p,
         Err(e) => {
             error!(error = %e, "failed to create postgres pool");
@@ -128,10 +128,10 @@ fn mask_password(url: &str) -> String {
 }
 
 fn print_help() {
-    println!("predifi-seed — populate the local PrediFi database with deterministic sample data");
+    println!("sprint9-seed — populate the local sprint9 database with deterministic sample data");
     println!();
     println!("USAGE:");
-    println!("    cargo run --bin predifi-seed -- [OPTIONS]");
+    println!("    cargo run --bin sprint9-seed -- [OPTIONS]");
     println!();
     println!("OPTIONS:");
     println!("    --fresh           Truncate seed tables before inserting (destructive)");
@@ -139,7 +139,7 @@ fn print_help() {
     println!("    -h, --help        Print this help message and exit");
     println!();
     println!("ENVIRONMENT:");
-    println!("    PREDIFI_DATABASE_URL   Postgres connection string");
+    println!("    sprint9_DATABASE_URL   Postgres connection string");
     println!("    RUST_LOG               Tracing filter (default: info)");
 }
 
@@ -149,15 +149,16 @@ mod tests {
 
     #[test]
     fn mask_password_redacts_postgres_credentials() {
-        let masked = mask_password("postgres://postgres:secret@localhost:5432/predifi");
+        let masked = mask_password("postgres://postgres:secret@localhost:5432/sprint9");
         assert!(masked.contains("***"));
         assert!(!masked.contains("secret"));
-        assert!(masked.contains("postgres://postgres:***@localhost:5432/predifi"));
+        assert!(masked.contains("postgres://postgres:***@localhost:5432/sprint9"));
     }
 
     #[test]
     fn mask_password_passes_through_url_without_password() {
-        let url = "postgres://localhost:5432/predifi";
+        let url = "postgres://localhost:5432/sprint9";
         assert_eq!(mask_password(url), url);
     }
 }
+

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Predifi Prediction Simulator
+# sprint9 Prediction Simulator
 # Simulates volume on a deployed contract and measures throughput.
 
 set -e
@@ -12,7 +12,7 @@ IDENTITY=${IDENTITY:-admin}
 TOKEN=${TOKEN:-}
 AMOUNT=${AMOUNT:-1000}
 
-echo "--- Predifi Simulator ---"
+echo "--- sprint9 Simulator ---"
 echo "Target: $NETWORK"
 echo "Identity: $IDENTITY"
 echo "Volume: $PREDICTIONS predictions"
@@ -68,3 +68,4 @@ if [ $DURATION -gt 0 ]; then
     echo "Throughput: $THROUGHPUT predictions/second"
 fi
 echo "Simulation Complete."
+

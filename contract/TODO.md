@@ -19,3 +19,4 @@
 ## Pending (Step 5)
 - [ ] Full local verification: `./scripts/deploy.sh testnet <account>`
 
+

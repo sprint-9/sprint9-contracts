@@ -1,6 +1,6 @@
 -- Migration: create predictions table
 --
--- Indexes individual user predictions (stakes) from the Stellar/Soroban PrediFi contract.
+-- Indexes individual user predictions (stakes) from the Stellar/Soroban sprint9 contract.
 -- Each row represents one user's stake on an outcome within a pool.
 
 CREATE TABLE IF NOT EXISTS predictions (
@@ -14,3 +14,4 @@ CREATE TABLE IF NOT EXISTS predictions (
 
 CREATE INDEX IF NOT EXISTS idx_predictions_pool_id      ON predictions (pool_id);
 CREATE INDEX IF NOT EXISTS idx_predictions_user_address ON predictions (user_address);
+

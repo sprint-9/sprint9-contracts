@@ -7,3 +7,4 @@
 pub mod stellar_listener;
 /// Full contract-DB state synchronisation task (#562).
 pub mod sync;
+

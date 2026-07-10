@@ -1,0 +1,446 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-production.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/backend
+
+jobs:
+  # Security scanning before build
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: './backend'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+      - name: Check for vulnerabilities
+        run: |
+          if [ -f trivy-results.sarif ]; then
+            CRITICAL=$(jq '.runs[0].results | length' trivy-results.sarif)
+            if [ "$CRITICAL" -gt 0 ]; then
+              echo "❌ Found $CRITICAL critical vulnerabilities. Blocking deployment."
+              exit 1
+            fi
+          fi
+
+  # Build and push Docker image
+  build:
+    name: Build & Push Image
+    needs: security-scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image-tag: ${{ steps.meta.outputs.tags }}
+      image-digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix={{branch}}-
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            VCS_REF=${{ github.sha }}
+            VERSION=${{ github.ref_name }}
+
+      - name: Sign image with Cosign
+        uses: sigstore/cosign-installer@v3
+      - run: |
+          cosign sign --yes \
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+
+  # Deploy to staging (automatic)
+  deploy-staging:
+    name: Deploy to Staging
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging-api.sprint9.app/health
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig \
+            --name sprint9-staging \
+            --region us-east-1
+
+      - name: Deploy to staging
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image-tag }}
+        run: |
+          # Update image tag in deployment
+          kubectl set image deployment/sprint9-backend \
+            backend=$IMAGE_TAG \
+            -n sprint9-staging
+          
+          # Wait for rollout
+          kubectl rollout status deployment/sprint9-backend \
+            -n sprint9-staging \
+            --timeout=10m
+
+      - name: Run smoke tests
+        run: |
+          STAGING_URL="https://staging-api.sprint9.app"
+          
+          # Health check
+          curl -f $STAGING_URL/health || exit 1
+          
+          # API version check
+          curl -f $STAGING_URL/api/v1 || exit 1
+          
+          # Metrics endpoint
+          curl -f $STAGING_URL/metrics | grep app_up || exit 1
+
+      - name: Run integration tests
+        working-directory: ./backend
+        run: |
+          export API_BASE_URL="https://staging-api.sprint9.app"
+          cargo test --features integration-tests -- --test-threads=1
+
+      - name: Notify Slack (Staging Deployed)
+        if: success()
+        uses: slackapi/slack-github-action@v1
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS }}
+          payload: |
+            {
+              "text": "✅ Backend deployed to staging",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Backend Staging Deployment*\n:white_check_mark: Successfully deployed to staging"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {"type": "mrkdwn", "text": "*Commit:*\n${{ github.sha }}"},
+                    {"type": "mrkdwn", "text": "*Branch:*\n${{ github.ref_name }}"},
+                    {"type": "mrkdwn", "text": "*Author:*\n${{ github.actor }}"},
+                    {"type": "mrkdwn", "text": "*Environment:*\nStaging"}
+                  ]
+                }
+              ]
+            }
+
+  # Load test on staging
+  load-test:
+    name: Load Test Staging
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg \
+            --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | \
+            sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: Run load test
+        env:
+          BASE_URL: "https://staging-api.sprint9.app"
+        run: |
+          k6 run --out json=load-test-results.json \
+            backend/tests/load/k6-load-test.js
+
+      - name: Validate SLOs
+        run: |
+          # Check P95 latency < 500ms
+          P95=$(jq '.metrics.http_req_duration.values["p(95)"]' load-test-results.json)
+          if (( $(echo "$P95 > 500" | bc -l) )); then
+            echo "❌ P95 latency $P95 ms exceeds SLO (500ms)"
+            exit 1
+          fi
+          
+          # Check error rate < 1%
+          ERROR_RATE=$(jq '.metrics.http_req_failed.values.rate' load-test-results.json)
+          if (( $(echo "$ERROR_RATE > 0.01" | bc -l) )); then
+            echo "❌ Error rate $ERROR_RATE exceeds SLO (1%)"
+            exit 1
+          fi
+          
+          echo "✅ All SLOs met: P95=$P95ms, ErrorRate=$ERROR_RATE"
+
+      - name: Upload load test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-results
+          path: load-test-results.json
+          retention-days: 30
+
+  # Production deployment (requires manual approval)
+  deploy-production:
+    name: Deploy to Production
+    needs: [build, load-test]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://api.sprint9.app/health
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+          aws-region: us-east-1
+
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig \
+            --name sprint9-production \
+            --region us-east-1
+
+      - name: Create deployment annotation
+        run: |
+          kubectl annotate deployment/sprint9-backend \
+            -n sprint9 \
+            kubernetes.io/change-cause="Deploy ${{ github.sha }} by ${{ github.actor }}" \
+            --overwrite
+
+      - name: Canary deployment (10% traffic)
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image-tag }}
+        run: |
+          # Create canary deployment
+          kubectl apply -f - <<EOF
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: sprint9-backend-canary
+            namespace: sprint9
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: sprint9-backend
+                version: canary
+            template:
+              metadata:
+                labels:
+                  app: sprint9-backend
+                  version: canary
+              spec:
+                containers:
+                - name: backend
+                  image: $IMAGE_TAG
+                  # ... rest of container spec from deployment.yaml
+          EOF
+          
+          # Wait for canary to be ready
+          kubectl rollout status deployment/sprint9-backend-canary -n sprint9
+
+      - name: Monitor canary metrics (5 minutes)
+        run: |
+          echo "🕐 Monitoring canary for 5 minutes..."
+          sleep 300
+          
+          # Check error rate on canary
+          CANARY_ERRORS=$(kubectl logs -n sprint9 -l version=canary --tail=1000 | grep -c ERROR || true)
+          if [ $CANARY_ERRORS -gt 10 ]; then
+            echo "❌ Canary has $CANARY_ERRORS errors. Rolling back."
+            kubectl delete deployment/sprint9-backend-canary -n sprint9
+            exit 1
+          fi
+          
+          echo "✅ Canary looks healthy"
+
+      - name: Full production rollout
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image-tag }}
+        run: |
+          # Update main deployment
+          kubectl set image deployment/sprint9-backend \
+            backend=$IMAGE_TAG \
+            -n sprint9
+          
+          # Progressive rollout: max 1 pod at a time
+          kubectl rollout status deployment/sprint9-backend \
+            -n sprint9 \
+            --timeout=15m
+          
+          # Clean up canary
+          kubectl delete deployment/sprint9-backend-canary -n sprint9 || true
+
+      - name: Run production smoke tests
+        run: |
+          PROD_URL="https://api.sprint9.app"
+          
+          # Critical path smoke tests
+          curl -f $PROD_URL/health || exit 1
+          curl -f $PROD_URL/api/v1/pools?limit=1 || exit 1
+          curl -f $PROD_URL/api/v1/stats || exit 1
+          
+          echo "✅ Production smoke tests passed"
+
+      - name: Tag release
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git tag -a "v$(date +%Y%m%d-%H%M%S)" -m "Production deployment"
+          git push origin --tags
+
+      - name: Notify Slack (Production Deployed)
+        uses: slackapi/slack-github-action@v1
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS }}
+          payload: |
+            {
+              "text": "🚀 Backend deployed to PRODUCTION",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Backend Production Deployment*\n:rocket: Successfully deployed to production"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {"type": "mrkdwn", "text": "*Commit:*\n${{ github.sha }}"},
+                    {"type": "mrkdwn", "text": "*Deployed by:*\n${{ github.actor }}"},
+                    {"type": "mrkdwn", "text": "*Image:*\n${{ needs.build.outputs.image-tag }}"}
+                  ]
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {"type": "plain_text", "text": "View Grafana"},
+                      "url": "https://grafana.sprint9.app/d/backend-overview"
+                    },
+                    {
+                      "type": "button",
+                      "text": {"type": "plain_text", "text": "View Logs"},
+                      "url": "https://logs.sprint9.app"
+                    }
+                  ]
+                }
+              ]
+            }
+
+      - name: Create deployment record
+        run: |
+          kubectl create configmap deployment-$(date +%Y%m%d-%H%M%S) \
+            --from-literal=commit=${{ github.sha }} \
+            --from-literal=deployer=${{ github.actor }} \
+            --from-literal=image=${{ needs.build.outputs.image-tag }} \
+            -n sprint9
+
+  # Post-deployment validation
+  post-deployment-check:
+    name: Post-Deployment Validation
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for metrics stabilization
+        run: sleep 300  # 5 minutes
+
+      - name: Check production metrics
+        run: |
+          # Query Prometheus for error rate
+          ERROR_RATE=$(curl -s 'http://prometheus.sprint9.app/api/v1/query?query=rate(app_http_requests_total{status=~"5.."}[5m])/rate(app_http_requests_total[5m])' | jq -r '.data.result[0].value[1]')
+          
+          if (( $(echo "$ERROR_RATE > 0.01" | bc -l) )); then
+            echo "⚠️ Warning: Error rate elevated at $ERROR_RATE"
+          else
+            echo "✅ Error rate healthy: $ERROR_RATE"
+          fi
+
+      - name: Check SLO compliance
+        run: |
+          # Check if we're within error budget
+          AVAILABILITY=$(curl -s 'http://prometheus.sprint9.app/api/v1/query?query=slo:availability:ratio' | jq -r '.data.result[0].value[1]')
+          
+          if (( $(echo "$AVAILABILITY < 0.999" | bc -l) )); then
+            echo "⚠️ Warning: Below 99.9% SLO: $AVAILABILITY"
+          else
+            echo "✅ SLO met: $AVAILABILITY availability"
+          fi
+

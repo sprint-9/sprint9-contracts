@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
-# This crate is a shared library consumed by predifi-contract.
+# This crate is a shared library consumed by sprint9-contract.
 # It must NOT use cdylib — only rlib so it links into the main contract.
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -12,7 +12,8 @@ doctest    = false
 
 [dependencies]
 soroban-sdk    = { workspace = true }
-predifi-errors = { workspace = true }
+sprint9-errors = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
+

@@ -127,3 +127,4 @@ SELECT
     NOW()
 FROM pools
 ON CONFLICT (pool_id) DO NOTHING;
+

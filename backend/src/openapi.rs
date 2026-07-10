@@ -248,10 +248,10 @@ pub struct IndexerOkResponse {
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "PrediFi API",
+        title = "sprint9 API",
         version = "1.0.0",
-        description = "REST API for the PrediFi prediction-market platform built on Stellar/Soroban.",
-        contact(name = "PrediFi Team", url = "https://github.com/Web3Novalabs/predifi"),
+        description = "REST API for the sprint9 prediction-market platform built on Stellar/Soroban.",
+        contact(name = "sprint9 Team", url = "https://github.com/Web3Novalabs/sprint9"),
         license(name = "MIT")
     ),
     paths(
@@ -480,3 +480,4 @@ pub fn swagger_router() -> Router {
         get(|| async { Json(ApiDoc::openapi()) }),
     )
 }
+

@@ -87,3 +87,4 @@ pub async fn setup_healthy_test_env() -> (Config, PriceCache, MockRpcServer) {
 
     (config, cache, mock)
 }
+

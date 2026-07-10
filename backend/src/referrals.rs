@@ -240,3 +240,4 @@ mod estimation_tests {
         assert_eq!(reward, i64::MAX);
     }
 }
+

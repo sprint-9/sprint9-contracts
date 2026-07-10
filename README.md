@@ -1,6 +1,6 @@
-# PrediFi Contracts & Backend
+# sprint9 Contracts & Backend
 
-PrediFi is a decentralized prediction protocol built on the **Stellar network** using **Soroban smart contracts**. This repository contains:
+sprint9 is a decentralized prediction protocol built on the **Stellar network** using **Soroban smart contracts**. This repository contains:
 
 - **Soroban Smart Contracts** (Rust) - On-chain prediction market logic
 - **Backend API** (Rust/Axum) - Off-chain indexing and API services
@@ -9,9 +9,9 @@ PrediFi is a decentralized prediction protocol built on the **Stellar network** 
 
 ### Smart Contracts (`contract/`)
 
-- `contracts/predifi-contract/` - Core prediction market logic
+- `contracts/sprint9-contract/` - Core prediction market logic
 - `contracts/access-control/` - Role-based access control module
-- `contracts/predifi-errors/` - Shared error definitions
+- `contracts/sprint9-errors/` - Shared error definitions
 
 ### Backend API (`backend/`)
 
@@ -89,7 +89,7 @@ cargo run
 Create a `.env` file based on `.env.example`:
 
 ```bash
-DATABASE_URL=postgres://user:password@localhost/predifi
+DATABASE_URL=postgres://user:password@localhost/sprint9
 REDIS_URL=redis://localhost:6379
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 ```
@@ -108,7 +108,7 @@ STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
 ### Contract Architecture
 
-#### 1. PrediFi Core Contract
+#### 1. sprint9 Core Contract
 - Prediction pool creation and configuration
 - User participation (staking on outcomes)
 - Pool lifecycle management
@@ -136,7 +136,7 @@ STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
 ## 📡 Oracle Integration (PriceFeed)
 
-PrediFi supports automated price-based resolution using external oracles (e.g., Pyth).
+sprint9 supports automated price-based resolution using external oracles (e.g., Pyth).
 
 ### Price-based Pool Flow
 
@@ -172,7 +172,7 @@ cd backend && cargo test
 
 ## 🔗 Frontend Repository
 
-Frontend Repository: [predifi-frontend](../predifi-frontend-new)
+Frontend Repository: [sprint9-frontend](../sprint9-frontend-new)
 
 ---
 
@@ -189,3 +189,4 @@ Frontend Repository: [predifi-frontend](../predifi-frontend-new)
 ## 📄 License
 
 MIT
+

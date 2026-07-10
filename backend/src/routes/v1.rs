@@ -138,7 +138,7 @@ pub async fn health(State(state): State<AppState>) -> axum::response::Response {
 /// `GET /api/v1` version discovery endpoint.
 async fn index() -> Json<serde_json::Value> {
     Json(json!({
-        "name": "predifi-backend",
+        "name": "sprint9-backend",
         "version": "v1"
     }))
 }
@@ -1146,3 +1146,4 @@ mod cache_aside_tests {
         cache.invalidate_stats_cache().await;
     }
 }
+

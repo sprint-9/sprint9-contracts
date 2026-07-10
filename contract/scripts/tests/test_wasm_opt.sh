@@ -146,18 +146,18 @@ fi
 # 7. Real artifact size check (integration; skip if build not present) ────────
 echo ""
 echo "▶  7. Optimized artifact is not larger than raw artifact"
-REAL_WASM="${CONTRACT_DIR}/target/wasm32-unknown-unknown/release/predifi_contract.wasm"
+REAL_WASM="${CONTRACT_DIR}/target/wasm32-unknown-unknown/release/sprint9_contract.wasm"
 if [[ ! -f "${REAL_WASM}" ]]; then
-  skip "predifi_contract.wasm not found — run 'cargo build --target wasm32-unknown-unknown --release' first"
+  skip "sprint9_contract.wasm not found — run 'cargo build --target wasm32-unknown-unknown --release' first"
 else
-  COPY="${TMP_DIR}/predifi_contract_copy.wasm"
-  OPT_OUT="${TMP_DIR}/predifi_contract_opt.wasm"
+  COPY="${TMP_DIR}/sprint9_contract_copy.wasm"
+  OPT_OUT="${TMP_DIR}/sprint9_contract_opt.wasm"
   cp "${REAL_WASM}" "${COPY}"
   RAW_BYTES=$(wc -c < "${COPY}")
   EXIT_CODE=0
   wasm-opt -O3 --strip-debug --enable-bulk-memory --enable-sign-ext -o "${OPT_OUT}" "${COPY}" 2>/dev/null || EXIT_CODE=$?
   if [[ "${EXIT_CODE}" -ne 0 ]]; then
-    fail "wasm-opt exited ${EXIT_CODE} on real predifi_contract.wasm"
+    fail "wasm-opt exited ${EXIT_CODE} on real sprint9_contract.wasm"
   else
     OPT_BYTES=$(wc -c < "${OPT_OUT}")
     if (( OPT_BYTES <= RAW_BYTES )); then
@@ -186,3 +186,4 @@ else
   echo -e "${GREEN}  ✓ All tests passed.${RESET}"
   exit 0
 fi
+
